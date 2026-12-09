@@ -1,0 +1,44 @@
+# === Secrets ===
+.env
+.env.*
+!.env.example
+
+# === Personal data (user layer) — keep in a private repo, never here ===
+cv.md
+article-digest.md
+_profile.md
+config/profile.yml
+portals.yml
+modes/_profile.md
+modes/_outreach.md
+data/
+reports/
+output/
+jds/
+donuts/
+interview-prep/
+batch/logs/*
+batch/tracker-additions/*
+!batch/logs/.gitkeep
+!batch/tracker-additions/.gitkeep
+batch/batch-state.tsv
+.playwright-mcp/
+
+# === Generated / build artifacts ===
+node_modules/
+bun.lock
+.resolved-prompt-*
+career-dashboard
+.cache/
+*.log
+*.bak
+.netlify
+
+# === OS / editor ===
+.DS_Store
+*.mov
+*.mp4
+
+# === Claude Code local-only ===
+.claude/settings.local.json
+.claude/memory/

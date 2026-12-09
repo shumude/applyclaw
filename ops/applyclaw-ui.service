@@ -1,0 +1,16 @@
+# Template: replace YOUR_USER and paths, then install with
+#   systemctl --user enable --now applyclaw-ui.service
+[Unit]
+Description=ApplyClaw UI (Express on port 3000)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/YOUR_USER/applyclaw
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/YOUR_USER/.npm-global/bin
+ExecStart=/usr/bin/node /home/YOUR_USER/applyclaw/ui/server.mjs
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

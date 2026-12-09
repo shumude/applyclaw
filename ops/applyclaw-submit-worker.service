@@ -1,0 +1,22 @@
+# Template: replace YOUR_USER and paths, then install with
+#   systemctl --user enable --now applyclaw-submit-worker.service
+[Unit]
+Description=ApplyClaw submit worker (sequential FIFO queue processor)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/YOUR_USER/applyclaw
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/home/YOUR_USER/.npm-global/bin
+Environment=CLAUDE_BIN=/home/YOUR_USER/.npm-global/bin/claude
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/run/user/1000/gdm/Xauthority
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+ExecStart=/usr/bin/node /home/YOUR_USER/applyclaw/scripts/submit-worker.mjs
+Restart=on-failure
+RestartSec=10
+StandardOutput=append:/tmp/applyclaw-submit-worker.log
+StandardError=append:/tmp/applyclaw-submit-worker.log
+
+[Install]
+WantedBy=default.target

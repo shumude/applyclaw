@@ -1,0 +1,44 @@
+{
+  "name": "applyclaw",
+  "version": "1.0.0",
+  "description": "Job-search pipeline built on Claude Code: scan, LLM triage, review UI, application drafting, and an optional autonomous submitter",
+  "scripts": {
+    "doctor": "node doctor.mjs",
+    "verify": "node verify-pipeline.mjs",
+    "normalize": "node normalize-statuses.mjs",
+    "dedup": "node dedup-tracker.mjs",
+    "merge": "node merge-tracker.mjs",
+    "pdf": "node generate-pdf.mjs",
+    "sync-check": "node cv-sync-check.mjs",
+    "liveness": "node check-liveness.mjs",
+    "scan": "node scan.mjs",
+    "gemini:eval": "node gemini-eval.mjs"
+  },
+  "keywords": [
+    "ai",
+    "job-search",
+    "claude-code",
+    "career",
+    "automation"
+  ],
+  "author": "shumude",
+  "homepage": "https://github.com/shumude/applyclaw",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shumude/applyclaw"
+  },
+  "bugs": {
+    "url": "https://github.com/shumude/applyclaw/issues"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "dotenv": "^16.4.5",
+    "express": "^5.2.1",
+    "js-yaml": "^4.1.1",
+    "patchright": "^1.52.0",
+    "playwright": "^1.58.1",
+    "zod": "^3.25.0"
+  }
+}

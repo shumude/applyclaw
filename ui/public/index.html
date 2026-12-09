@@ -1,0 +1,4175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ec">
+<title>ApplyClaw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300;9..144,400;9..144,500;9..144,700;9..144,900&family=Geist+Mono:wght@400;500&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Soft-light palette — warm cream paper, deep charcoal ink */
+    --paper: #f6f3ec;
+    --paper-1: #efeae0;
+    --paper-2: #e8e2d4;
+    --ink: #1a1916;
+    --ink-dim: #5e5b53;
+    --ink-low: #908b7e;
+    --rule: #d9d3c4;
+    --signal: #1f6b3a;
+    --signal-dim: #7a9c84;
+    --warn: #b6741a;
+    --skip: #b3ad9e;
+    --hairline: 1px solid var(--rule);
+
+    --display: 'Fraunces', Georgia, serif;
+    --body: 'Geist', system-ui, sans-serif;
+    --mono: 'Geist Mono', ui-monospace, monospace;
+
+    --bleed-x: 20px;
+    --rail-w: 0px;
+  }
+
+  @media (min-width: 720px) {
+    :root { --bleed-x: 36px; }
+  }
+  @media (min-width: 1024px) {
+    :root { --rail-w: 280px; --bleed-x: 56px; }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  html { background: var(--paper); }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.06;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+
+  /* ============================================================
+     LAYOUT — at ≥1024px, transforms to left-rail + main column
+     ============================================================ */
+  .shell {
+    min-height: 100vh;
+  }
+
+  @media (min-width: 1024px) {
+    .shell {
+      display: grid;
+      grid-template-columns: var(--rail-w) 1fr;
+      gap: 0;
+    }
+  }
+
+  /* ====== Mobile masthead (hidden ≥1024) ====== */
+  header.masthead {
+    padding: 28px var(--bleed-x) 14px;
+    position: sticky; top: 0; z-index: 20;
+    background: var(--paper);
+    border-bottom: var(--hairline);
+  }
+  @media (min-width: 1024px) {
+    header.masthead { display: none; }
+  }
+  .masthead-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 12px;
+  }
+  .wordmark {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-variation-settings: "SOFT" 25;
+  }
+  .wordmark .dot { color: var(--signal); }
+  .stardate {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .ledger {
+    margin-top: 18px;
+    display: flex; gap: 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .ledger::-webkit-scrollbar { display: none; }
+  .ledger-cell { white-space: nowrap; flex-shrink: 0; }
+  .ledger-cell strong {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    margin-right: 6px;
+    text-transform: none;
+  }
+  .ledger-cell.signal strong { color: var(--signal); }
+
+  /* ====== Mobile tabs (hidden ≥1024) ====== */
+  nav.tabs {
+    position: sticky; top: 0; z-index: 19;
+    background: var(--paper);
+    border-bottom: var(--hairline);
+    padding: 0 var(--bleed-x);
+    display: flex;
+    gap: 0;
+  }
+  @media (min-width: 1024px) {
+    nav.tabs { display: none; }
+  }
+  nav.tabs button {
+    flex: 1;
+    padding: 14px 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-low);
+    border-bottom: 2px solid transparent;
+    transition: color 120ms, border-color 120ms;
+  }
+  nav.tabs button.active {
+    color: var(--ink);
+    border-bottom-color: var(--signal);
+  }
+
+  /* ============================================================
+     DESKTOP LEFT RAIL (visible ≥1024px only)
+     ============================================================ */
+  aside.rail {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    aside.rail {
+      display: flex;
+      flex-direction: column;
+      width: var(--rail-w);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      padding: 36px 28px;
+      border-right: var(--hairline);
+      background: var(--paper-1);
+      overflow-y: auto;
+    }
+  }
+  .rail .wordmark { font-size: 32px; margin-bottom: 4px; }
+  .rail .stardate-rail {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-dim);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+  .rail-section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-low);
+    padding: 0 0 8px;
+    border-bottom: var(--hairline);
+    margin-bottom: 12px;
+    margin-top: 24px;
+  }
+  .rail-nav {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .rail-nav button {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 10px 12px;
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink-dim);
+    border-radius: 0;
+    border-left: 2px solid transparent;
+    text-align: left;
+    transition: color 120ms, border-color 120ms, background 120ms;
+  }
+  .rail-nav button:hover { color: var(--ink); background: var(--paper-2); }
+  .rail-nav button.active {
+    color: var(--ink);
+    border-left-color: var(--signal);
+    background: var(--paper-2);
+  }
+  .rail-nav .count {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-low);
+    letter-spacing: 0.06em;
+  }
+  .rail-nav button.active .count { color: var(--signal); }
+
+  .rail-ledger {
+    display: flex; flex-direction: column; gap: 14px;
+    margin-top: 8px;
+  }
+  .rail-ledger-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .rail-ledger-row strong {
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    text-transform: none;
+  }
+  .rail-ledger-row.signal strong { color: var(--signal); }
+
+  .rail-filters {
+    display: flex; flex-direction: column; gap: 4px;
+    margin-top: 4px;
+  }
+  .rail-filters button {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    border: 1px solid transparent;
+    transition: all 120ms;
+    text-align: left;
+  }
+  .rail-filters button:hover { color: var(--ink); }
+  .rail-filters button.active {
+    color: var(--ink);
+    border-color: var(--rule);
+    background: var(--paper);
+  }
+  .rail-filters .filter-count {
+    font-size: 10px;
+    color: var(--ink-low);
+  }
+
+  .rail-foot {
+    margin-top: auto;
+    padding-top: 24px;
+    border-top: var(--hairline);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-low);
+    line-height: 1.7;
+  }
+
+  /* Refresh button — desktop rail + mobile masthead */
+  .btn-refresh {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    border: 1px solid var(--rule);
+    border-radius: 100px;
+    transition: all 120ms;
+    background: var(--paper);
+  }
+  .btn-refresh:hover { color: var(--ink); border-color: var(--ink-low); }
+  .btn-refresh.spinning .refresh-icon { animation: spin 700ms linear infinite; }
+  .refresh-icon {
+    display: inline-block;
+    font-style: normal;
+    transition: transform 200ms;
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .rail-refresh-row {
+    margin-top: 12px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .rail-refresh-row .btn-refresh,
+  .rail-refresh-row .btn-runscan {
+    width: 100%; justify-content: center;
+  }
+  .mast-refresh, .mast-runscan {
+    align-self: center;
+  }
+
+  /* Run-scan button — primary-style action */
+  .btn-runscan {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--paper);
+    background: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 100px;
+    transition: all 120ms;
+    font-weight: 600;
+  }
+  .btn-runscan:hover { background: var(--signal); border-color: var(--signal); }
+  .btn-runscan:disabled {
+    opacity: 0.5; cursor: not-allowed;
+    background: var(--ink-low); border-color: var(--ink-low);
+  }
+
+  /* Mobile masthead row — make space for two buttons */
+  @media (max-width: 1023px) {
+    .mast-actions {
+      display: flex; gap: 6px; align-items: center;
+    }
+  }
+
+  /* Progress strip — appears when run-scan is active */
+  .progress-strip {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--ink); color: var(--paper);
+    padding: 10px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: none;
+    align-items: center; gap: 12px;
+    overflow: hidden;
+  }
+  .progress-strip.show { display: flex; }
+  .progress-strip .stage-label {
+    flex: 1;
+  }
+  .progress-strip .timer {
+    color: var(--signal-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .progress-strip::before {
+    content: ''; position: absolute;
+    inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, transparent 0%, var(--signal) 50%, transparent 100%);
+    background-size: 30% 100%; background-repeat: no-repeat;
+    background-position: -30% 0;
+    opacity: 0.25;
+    animation: progress-sweep 1.6s linear infinite;
+  }
+  @keyframes progress-sweep {
+    to { background-position: 130% 0; }
+  }
+  .rail-foot a { border-bottom: 1px solid var(--rule); padding-bottom: 1px; }
+  .rail-foot a:hover { color: var(--ink); border-color: var(--ink); }
+
+  /* ============================================================
+     MAIN COLUMN
+     ============================================================ */
+  .main-col {
+    min-width: 0;
+  }
+
+  /* mobile filter bar — hidden ≥1024 */
+  .filter-bar-mobile {
+    display: flex; gap: 8px;
+    padding: 16px var(--bleed-x);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .filter-bar-mobile::-webkit-scrollbar { display: none; }
+  @media (min-width: 1024px) {
+    .filter-bar-mobile { display: none; }
+  }
+  .chip {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    border: var(--hairline);
+    border-radius: 100px;
+    transition: all 120ms;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--ink-low); }
+  .chip.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* Drop-in URL form — paste-any-career-page-URL shortcut on the Triage tab. */
+  .dropin-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 var(--bleed-x) 16px;
+    padding: 12px 16px;
+    background: var(--paper-2, #f1ede4);
+    border: var(--hairline);
+    border-radius: 4px;
+  }
+  .dropin-form input[type="url"] {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    font-family: var(--body, inherit);
+    font-size: 14px;
+    background: var(--paper);
+    border: var(--hairline);
+    border-radius: 3px;
+    color: var(--ink);
+  }
+  .dropin-form input[type="url"]:focus {
+    outline: none;
+    border-color: var(--signal);
+  }
+  .dropin-form .btn { flex-shrink: 0; }
+  .dropin-status {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--ink-dim);
+    flex-shrink: 0;
+  }
+  .dropin-status.ok    { color: var(--signal); }
+  .dropin-status.fail  { color: var(--warn); }
+
+  /* desktop title bar above the list */
+  .col-head {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .col-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      padding: 36px var(--bleed-x) 16px;
+      border-bottom: var(--hairline);
+      margin-bottom: 0;
+      position: sticky; top: 0; background: var(--paper); z-index: 5;
+    }
+    .col-head h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: 36px;
+      letter-spacing: -0.02em;
+      font-variation-settings: "opsz" 100, "SOFT" 30;
+    }
+    .col-head .col-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+  }
+
+  main.list-area {
+    padding: 0 var(--bleed-x) 80px;
+  }
+  @media (min-width: 1024px) {
+    main.list-area {
+      max-width: 980px;
+    }
+  }
+  /* Drafts page lets content breathe wider */
+  #queue-list {
+    max-width: 1100px;
+  }
+
+  /* ============================================================
+     ROLE CARDS — phone (single col) vs desktop (3-col grid)
+     ============================================================ */
+  .role {
+    border-bottom: var(--hairline);
+    padding: 28px 0;
+    position: relative;
+  }
+  .role:last-child { border-bottom: 0; }
+  .role .number {
+    position: absolute; top: 28px; left: -2px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-low);
+    letter-spacing: 0.1em;
+  }
+
+  .role-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .role-grid {
+      grid-template-columns: auto 1fr auto;
+      gap: 32px;
+      align-items: center;
+    }
+    .role { padding: 24px 0; }
+  }
+
+  .score-cell {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 64px;
+    padding-top: 4px;
+  }
+  @media (min-width: 1024px) {
+    .score-cell { padding-top: 0; }
+  }
+  .score-num {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 56px;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    font-variation-settings: "opsz" 144, "SOFT" 30;
+  }
+  @media (min-width: 1024px) {
+    .score-num { font-size: 64px; }
+  }
+  .score-num.s5, .score-num.s4 { color: var(--signal); }
+  .score-num.s3 { color: var(--warn); }
+  .score-num.s2, .score-num.s1 { color: var(--skip); }
+  .score-tag {
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .score-tag.draft { color: var(--signal); }
+  .score-tag.verify { color: var(--warn); }
+  .score-tag.skip { color: var(--ink-low); }
+
+  .role-body { min-width: 0; }
+  .role-co {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 4px;
+  }
+  .role-title {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  @media (min-width: 720px) {
+    .role-title { font-size: 24px; }
+  }
+  @media (min-width: 1024px) {
+    .role-title { font-size: 26px; }
+  }
+  .role-summary {
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 6px 0;
+    max-width: 60ch;
+  }
+  .role-reason {
+    color: var(--ink-dim);
+    font-size: 13px;
+    line-height: 1.45;
+    font-style: italic;
+    margin-bottom: 14px;
+    max-width: 60ch;
+  }
+  .role-meta {
+    display: flex; gap: 18px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-low);
+    margin-bottom: 16px;
+  }
+  .role-meta span { display: inline-flex; align-items: center; gap: 6px; }
+  .role-meta strong {
+    font-family: var(--body);
+    font-size: 12px;
+    color: var(--ink-dim);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .role-actions {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  @media (min-width: 1024px) {
+    .role-actions {
+      flex-wrap: nowrap;
+      flex-direction: column;
+      align-items: stretch;
+      min-width: 140px;
+    }
+    .role-body .role-actions { display: none; } /* desktop puts actions in 3rd col */
+    .role-actions-desktop { display: flex !important; }
+  }
+  .role-actions-desktop { display: none; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+    border: 1px solid var(--ink-low);
+    border-radius: 0;
+    transition: all 120ms;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--ink); }
+  .btn .arrow {
+    font-family: var(--display);
+    font-size: 14px;
+    transition: transform 120ms;
+  }
+  .btn:hover .arrow { transform: translateX(2px); }
+  .btn.primary {
+    background: var(--signal);
+    color: var(--paper);
+    border-color: var(--signal);
+    font-weight: 600;
+  }
+  .btn.primary:hover { background: var(--ink); border-color: var(--ink); }
+  .btn.ghost {
+    border-color: transparent;
+    color: var(--ink-low);
+    padding-left: 0; padding-right: 12px;
+  }
+  .btn.ghost:hover { color: var(--ink); }
+  /* Danger button — used for destructive actions (e.g. cancel/delete draft).
+     Subtle by default to avoid drawing the eye to it; reds up on hover. */
+  .btn.btn-danger {
+    color: var(--ink-low);
+    border-color: var(--rule);
+  }
+  .btn.btn-danger:hover {
+    color: #b91c1c;
+    border-color: #b91c1c;
+  }
+
+  .stage {
+    padding: 80px 0;
+    text-align: center;
+    color: var(--ink-dim);
+  }
+  .stage-icon {
+    font-family: var(--display);
+    font-size: 64px;
+    line-height: 1;
+    color: var(--ink-low);
+    margin-bottom: 16px;
+    font-style: italic;
+  }
+  .stage-title {
+    font-family: var(--display);
+    font-size: 22px;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .stage-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-low);
+  }
+
+  .role {
+    opacity: 0;
+    transform: translateY(8px);
+    animation: reveal 480ms cubic-bezier(.2, .7, .2, 1) forwards;
+  }
+  .role:nth-child(1) { animation-delay: 30ms; }
+  .role:nth-child(2) { animation-delay: 80ms; }
+  .role:nth-child(3) { animation-delay: 130ms; }
+  .role:nth-child(4) { animation-delay: 180ms; }
+  .role:nth-child(5) { animation-delay: 230ms; }
+  .role:nth-child(6) { animation-delay: 280ms; }
+  .role:nth-child(n+7) { animation-delay: 330ms; }
+  @keyframes reveal {
+    to { opacity: 1; transform: none; }
+  }
+
+  /* ============================================================
+     SUBMIT ATTEMPT BANNER — shows last attempt's outcome on a draft card
+     ============================================================ */
+  .submit-attempt {
+    margin: 0 0 18px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--rule);
+    background: var(--paper-1);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--ink-dim);
+    line-height: 1.5;
+  }
+  .submit-attempt.submit-attempt-ok    { border-left-color: var(--signal); color: var(--ink); }
+  .submit-attempt.submit-attempt-pending { border-left-color: var(--warn);   color: var(--warn); }
+  .submit-attempt.submit-attempt-fail  { border-left-color: #c43d3d;        color: #b03030; background: #fbe9e3; }
+
+  /* ============================================================
+     UNKNOWN QUESTION BANNER — top of waiting-user draft card
+     ============================================================ */
+  .unknown-q-banner {
+    background: rgba(182, 116, 26, 0.08);
+    border: 1px solid var(--warn);
+    border-left-width: 4px;
+    padding: 18px 20px;
+    margin: 0 0 24px;
+  }
+  .unknown-q-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--warn);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .unknown-q-question {
+    font-family: var(--display);
+    font-size: 18px;
+    line-height: 1.35;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .unknown-q-context {
+    font-family: var(--body);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-dim);
+    margin-bottom: 14px;
+    max-width: 70ch;
+  }
+  .unknown-q-textarea {
+    width: 100%;
+    font-family: var(--display);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--ink-low);
+    padding: 12px 14px;
+    resize: vertical;
+    min-height: 100px;
+  }
+  .unknown-q-actions {
+    display: flex; gap: 8px; margin-top: 12px;
+  }
+
+  /* Posting age tag on triage rows */
+  .age-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .age-tag.age-fresh  { color: var(--signal); }
+  .age-tag.age-recent { color: var(--ink-dim); }
+  .age-tag.age-stale  { color: var(--warn); }
+
+  /* Source pill: shows where a triaged role came from. */
+  .source-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    color: var(--ink-dim);
+  }
+  .source-pill.greenhouse { color: #2f7a3a; border-color: #2f7a3a55; }
+  .source-pill.ashby      { color: #5a3aa6; border-color: #5a3aa655; }
+  .source-pill.lever      { color: #b04a26; border-color: #b04a2655; }
+  .source-pill.workday    { color: #1f4f8c; border-color: #1f4f8c55; }
+  .source-pill.handshake  { color: #e44c2c; border-color: #e44c2c55; }
+  .source-pill.web        { color: var(--ink-low); }
+  .pipeline-pill {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .pipeline-pill.drafting   { color: #8b6914; background: #f5e6b8; }
+  .pipeline-pill.drafted    { color: #2f6b3a; background: #d4edda; }
+  .pipeline-pill.submitting { color: #7c4a1a; background: #fde2c8; }
+  .pipeline-pill.submitted  { color: #1a5c3a; background: #b8e6c8; }
+
+  /* Triage section headers: New / Recent grouping */
+  .triage-section-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 10px 16px 4px; margin-top: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .triage-section-header:first-child { margin-top: 0; }
+  .triage-section-label {
+    font-weight: 700; font-size: 13px; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--signal);
+  }
+  .triage-section-date { font-size: 11px; color: var(--ink-low); }
+
+  /* Workday badge on Drafts: heavier signup-and-verify flow on first run. */
+  .workday-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    background: #1f4f8c10;
+    border: 1px solid #1f4f8c55;
+    border-radius: 2px;
+    color: #1f4f8c;
+  }
+
+  /* ============================================================
+     SUBMIT QUEUE PANEL — top of Drafts tab
+     ============================================================ */
+  .queue-panel {
+    margin: 0 var(--bleed-x);
+    padding: 16px 0;
+    border-bottom: var(--hairline);
+  }
+  .queue-panel-empty {
+    color: var(--ink-low);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 0;
+  }
+  .queue-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .queue-row:last-child { border-bottom: 0; }
+  .queue-row-label {
+    flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--ink);
+  }
+  .queue-row-label .co {
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  .queue-row-label .ti {
+    color: var(--ink-dim);
+  }
+  .queue-row-err {
+    display: block;
+    font-size: 11px;
+    color: #c44a1a;
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .queue-row-status {
+    flex-shrink: 0;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+  .queue-row-status.queued { background: var(--paper-2); color: var(--ink-dim); }
+  .queue-row-status.submitting {
+    background: rgba(31, 107, 58, 0.14);
+    color: var(--signal);
+    position: relative;
+  }
+  .queue-row-status.submitting::before {
+    content: '●';
+    margin-right: 4px;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .queue-row-status.waiting-user {
+    background: rgba(182, 116, 26, 0.16);
+    color: var(--warn);
+    cursor: pointer;
+  }
+  .queue-row-status.done { background: rgba(31, 107, 58, 0.1); color: var(--signal); }
+  .queue-row-status.failed { background: #f6e0d6; color: #c44a1a; }
+  .queue-row-actions {
+    display: flex; gap: 6px;
+  }
+  .queue-row-actions button {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink-dim);
+    cursor: pointer;
+  }
+  .queue-row-actions button:hover { color: var(--ink); }
+  .queue-section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-low);
+    margin: 8px 0;
+  }
+
+  /* ============================================================
+     DRAFTS PAGE — full-width content, sticky action bar
+     ============================================================ */
+  .draft-card {
+    border-bottom: var(--hairline);
+    padding: 0 0 36px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .draft-card:last-child { border-bottom: 0; }
+
+  .draft-head {
+    display: flex; gap: 18px;
+    align-items: flex-start;
+    padding: 20px 0 12px;
+    border-bottom: var(--hairline);
+    margin-bottom: 18px;
+    position: sticky; top: 0;
+    background: var(--paper);
+    z-index: 5;
+  }
+  @media (min-width: 1024px) {
+    .draft-head { padding: 24px 0 14px; }
+  }
+  .draft-head-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ink-low);
+    padding-top: 8px;
+    min-width: 40px;
+  }
+  .draft-head-info { flex: 1; min-width: 0; }
+  .draft-head-co {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-bottom: 4px;
+  }
+  .draft-head-title {
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  @media (min-width: 1024px) {
+    .draft-head-title { font-size: 28px; }
+  }
+  .draft-head-meta {
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-low);
+    display: flex; gap: 18px; flex-wrap: wrap;
+  }
+  .draft-head-actions {
+    display: flex; gap: 8px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  @media (max-width: 720px) {
+    .draft-head { flex-wrap: wrap; }
+    .draft-head-actions {
+      width: 100%;
+      margin-top: 12px;
+    }
+    .draft-head-actions .btn { flex: 1; }
+  }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-radius: 100px;
+  }
+  .status-pill.ready {
+    background: rgba(31, 107, 58, 0.12);
+    color: var(--signal);
+  }
+  .status-pill.review {
+    background: rgba(182, 116, 26, 0.14);
+    color: var(--warn);
+  }
+  .status-pill.drafting {
+    background: var(--paper-2);
+    color: var(--ink-dim);
+  }
+  .draft-error-banner {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    background: #fdf2ec;
+    border-left: 3px solid #c44a1a;
+    color: #7a2a0e;
+    font-size: 13px;
+    line-height: 1.5;
+    border-radius: 0 4px 4px 0;
+  }
+  .draft-error-banner .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: .7;
+    margin-right: 6px;
+  }
+
+  /* Cover letter as collapsible details */
+  .draft-section {
+    margin: 0 0 24px;
+  }
+  .draft-section summary {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    cursor: pointer;
+    padding: 8px 0;
+    list-style: none;
+    border-bottom: var(--hairline);
+    margin-bottom: 14px;
+    user-select: none;
+  }
+  .draft-section summary::-webkit-details-marker { display: none; }
+  .draft-section summary::before {
+    content: '+';
+    font-family: var(--display);
+    font-size: 14px;
+    margin-right: 8px;
+    color: var(--ink-low);
+    display: inline-block;
+    width: 12px;
+  }
+  .draft-section[open] summary::before { content: '−'; }
+  .draft-section summary:hover { color: var(--ink); }
+  .draft-body {
+    font-family: var(--display);
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    padding: 20px 22px;
+    background: var(--paper-1);
+    border-left: 3px solid var(--ink-low);
+    white-space: pre-wrap;
+  }
+
+  /* Cover letter editor */
+  .cover-edit {
+    display: none;
+    width: 100%;
+    font-family: var(--display);
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--ink-low);
+    padding: 18px 20px;
+    resize: vertical;
+    min-height: 280px;
+  }
+  .cover-section.editing .cover-body { display: none; }
+  .cover-section.editing .cover-edit { display: block; }
+  .cover-edit-trigger {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-low);
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .cover-edit-trigger:hover { color: var(--ink); }
+  .cover-section.editing .cover-edit-trigger { display: none; }
+  .cover-actions { margin-top: 4px; }
+  .cover-edit-bar {
+    display: none;
+    margin-top: 12px;
+    gap: 8px;
+  }
+  .cover-section.editing .cover-edit-bar { display: flex; }
+  .cover-section.dirty .cover-edit {
+    box-shadow: inset -3px 0 0 var(--warn);
+  }
+  .cover-section.dirty .cover-edit-bar::before {
+    content: 'Unsaved changes';
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warn);
+    align-self: center;
+    margin-right: 8px;
+  }
+
+  /* Answers — clean, no max-width on desktop */
+  .answers-list {
+    display: flex; flex-direction: column;
+    gap: 18px;
+  }
+  .answer {
+    padding: 16px 18px;
+    border-left: 3px solid var(--rule);
+    background: var(--paper-1);
+    position: relative;
+  }
+  .answer.conf-green { border-left-color: var(--signal); }
+  .answer.conf-yellow { border-left-color: var(--warn); }
+  .answer.conf-red { border-left-color: #c43d3d; background: #fbe9e3; }
+  .answer-q {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--ink-dim);
+    margin-bottom: 10px;
+    line-height: 1.4;
+    text-transform: none;
+    display: flex; gap: 8px; align-items: baseline;
+  }
+  .answer-q .q-num {
+    font-weight: 600;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .answer-q .q-conf {
+    flex-shrink: 0;
+  }
+  .answer-q .q-text {
+    flex: 1;
+  }
+  .answer-a {
+    font-family: var(--display);
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink);
+    white-space: pre-wrap;
+  }
+  .answer-edit {
+    display: none;
+    width: 100%;
+    font-family: var(--display);
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--ink-low);
+    padding: 12px 14px;
+    resize: vertical;
+    min-height: 120px;
+  }
+  .answer.editing .answer-a { display: none; }
+  .answer.editing .answer-edit { display: block; }
+  .answer-edit-bar {
+    display: none;
+    margin-top: 10px;
+    gap: 8px;
+  }
+  .answer.editing .answer-edit-bar { display: flex; }
+  .answer-edit-btn {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border: 1px solid var(--ink-low);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .answer-edit-btn.primary {
+    background: var(--signal);
+    border-color: var(--signal);
+    color: var(--paper);
+    font-weight: 600;
+  }
+
+  .answer-actions {
+    margin-top: 8px;
+  }
+  .answer-edit-trigger {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-low);
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .answer-edit-trigger:hover { color: var(--ink); }
+  .answer.editing .answer-edit-trigger { display: none; }
+
+  /* Dirty (unsaved) state — soft amber line on the right edge */
+  .answer.dirty {
+    box-shadow: inset -3px 0 0 var(--warn);
+  }
+  .answer.dirty .answer-edit-bar::before {
+    content: 'Unsaved changes';
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--warn);
+    align-self: center;
+    margin-right: 8px;
+  }
+
+  /* Inline spinning icon for drafting state */
+  .spinning-inline {
+    display: inline-block;
+    animation: spin 700ms linear infinite;
+    margin-right: 4px;
+  }
+  .btn.drafting {
+    background: var(--ink-low) !important;
+    border-color: var(--ink-low) !important;
+    color: var(--paper) !important;
+    cursor: wait;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    left: 50%; transform: translateX(-50%);
+    padding: 12px 22px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    z-index: 100;
+    opacity: 0; pointer-events: none;
+    transition: opacity 200ms;
+    box-shadow: 0 8px 24px rgba(26,25,22,0.18);
+  }
+  .toast.show { opacity: 1; }
+
+  .app-row {
+    border-bottom: var(--hairline);
+    padding: 18px 0;
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .app-row:last-child { border-bottom: 0; }
+  .save-star {
+    background: none; border: none; cursor: pointer;
+    font-size: 18px; line-height: 1; color: var(--ink-low);
+    padding: 2px 6px; border-radius: 4px;
+    transition: color 120ms, background 120ms;
+  }
+  .save-star:hover { color: var(--ink); background: var(--paper-2); }
+  .save-star.saved { color: var(--signal); }
+  .app-num {
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--ink-low);
+    min-width: 44px;
+    font-variation-settings: "opsz" 144;
+  }
+  .app-body { flex: 1; min-width: 0; }
+  .app-title { font-family: var(--display); font-weight: 500; font-size: 17px; line-height: 1.2; }
+  .app-co { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 3px; }
+  .app-status {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--signal);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .app-meta { font-family: var(--mono); font-size: 10px; color: var(--ink-low); margin-top: 4px; letter-spacing: 0.05em; }
+  .app-links { display: flex; gap: 10px; margin-top: 8px; }
+  .app-links a {
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.03em;
+    color: var(--ink-dim); text-decoration: none;
+    padding: 5px 12px; border-radius: 6px;
+    border: 1px solid var(--hairline-color, rgba(0,0,0,.1));
+    transition: background .15s;
+  }
+  .app-links a:hover { background: var(--bg-hover); }
+  .app-draft-detail {
+    width: 100%;
+    padding: 12px 0 4px 60px;
+    border-top: var(--hairline);
+    margin-top: 8px;
+  }
+  .app-draft-detail .draft-q { font-size: 12px; color: var(--ink-dim); margin-bottom: 2px; }
+  .app-draft-detail .draft-a { font-size: 13px; white-space: pre-wrap; padding: 2px 0 12px; line-height: 1.45; }
+  .app-draft-detail .draft-section { margin-bottom: 12px; }
+  .app-draft-detail .draft-section summary { font-size: 13px; cursor: pointer; color: var(--ink-dim); }
+  .app-draft-detail .draft-section div { font-size: 13px; white-space: pre-wrap; padding: 8px 0; line-height: 1.5; color: var(--ink-dim); }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ============== DESKTOP LEFT RAIL (≥1024px only) ============== -->
+  <aside class="rail">
+    <div class="wordmark">Apply—Claw<span class="dot">.</span></div>
+    <div class="stardate-rail" id="stardate-rail">—</div>
+
+    <div class="rail-section-label">View</div>
+    <nav class="rail-nav">
+      <button id="rail-tab-triage" class="active" onclick="showTab('triage')">
+        <span>Triage</span><span class="count" id="rail-count-triage">—</span>
+      </button>
+      <button id="rail-tab-queue" onclick="showTab('queue')">
+        <span>Drafts</span><span class="count" id="rail-count-queue">—</span>
+      </button>
+      <button id="rail-tab-apps" onclick="showTab('apps')">
+        <span>Submitted</span><span class="count" id="rail-count-apps">—</span>
+      </button>
+      <button id="rail-tab-donut" onclick="showTab('donut')">
+        <span>Donuts</span><span class="count" id="rail-count-donut">—</span>
+      </button>
+      <button id="rail-tab-saved" onclick="showTab('saved')">
+        <span>Saved</span><span class="count" id="rail-count-saved">—</span>
+      </button>
+    </nav>
+
+    <div class="rail-section-label">Today</div>
+    <div class="rail-ledger" id="rail-ledger"></div>
+    <div class="rail-refresh-row">
+      <button class="btn-runscan" onclick="runScan()" id="rail-runscan" title="Run scan + digest + triage now">
+        <span>▶</span><span>Run scan</span>
+      </button>
+      <button class="btn-refresh" onclick="refreshAll()" id="rail-refresh" title="Reload from disk">
+        <span class="refresh-icon">↻</span><span>Refresh</span>
+      </button>
+    </div>
+    <div class="rail-refresh-row" style="margin-top:6px">
+      <button class="btn-refresh" onclick="toggleCron()" id="rail-cron-toggle" title="Pause/resume the daily cron (stays paused until you resume)" style="width:100%">
+        <span id="rail-cron-label">⏸ Loading…</span>
+      </button>
+    </div>
+
+    <div class="rail-section-label">Filter</div>
+    <div class="rail-filters" id="rail-filters">
+      <button class="active" data-filter="all">
+        <span>All</span><span class="filter-count" id="rcf-all">—</span>
+      </button>
+      <button data-filter="draft">
+        <span>Draft</span><span class="filter-count" id="rcf-draft">—</span>
+      </button>
+      <button data-filter="verify">
+        <span>Verify</span><span class="filter-count" id="rcf-verify">—</span>
+      </button>
+      <button data-filter="skip">
+        <span>Skip</span><span class="filter-count" id="rcf-skip">—</span>
+      </button>
+    </div>
+
+    <div class="rail-section-label">Date</div>
+    <div class="rail-filters" id="rail-date-filters">
+      <button class="active" data-date-filter="all">
+        <span>All dates</span><span class="filter-count" id="rcf-date-all">—</span>
+      </button>
+      <button data-date-filter="today">
+        <span>Today only</span><span class="filter-count" id="rcf-date-today">—</span>
+      </button>
+    </div>
+
+    <div class="rail-foot">
+      <a href="https://github.com/shumude/applyclaw" target="_blank">Github ↗</a><br>
+      ApplyClaw v0.1
+    </div>
+  </aside>
+
+  <!-- ============== MAIN COLUMN ============== -->
+  <div class="main-col">
+
+    <!-- mobile masthead — hidden on desktop -->
+    <header class="masthead">
+      <div class="masthead-row">
+        <div class="wordmark">Apply—Claw<span class="dot">.</span></div>
+        <div class="mast-actions">
+          <button class="btn-refresh mast-refresh" onclick="refreshAll()" id="mast-refresh" title="Reload from disk">
+            <span class="refresh-icon">↻</span>
+          </button>
+          <button class="btn-runscan mast-runscan" onclick="runScan()" id="mast-runscan" title="Run scan + digest + triage now">
+            <span>▶</span><span>Scan</span>
+          </button>
+        </div>
+      </div>
+      <div class="stardate" id="stardate" style="margin-top: 6px">—</div>
+      <div class="ledger" id="ledger"></div>
+    </header>
+
+    <!-- progress strip — appears when run-scan is active -->
+    <div class="progress-strip" id="progress-strip">
+      <span class="stage-label" id="progress-stage">Starting…</span>
+      <span class="timer" id="progress-timer">0s</span>
+    </div>
+
+    <!-- mobile tabs — hidden on desktop -->
+    <nav class="tabs">
+      <button id="tab-triage" class="active" onclick="showTab('triage')">Triage</button>
+      <button id="tab-queue" onclick="showTab('queue')">Drafts</button>
+      <button id="tab-apps" onclick="showTab('apps')">Submitted</button>
+      <button id="tab-donut" onclick="showTab('donut')">Donuts</button>
+      <button id="tab-saved" onclick="showTab('saved')">Saved</button>
+    </nav>
+
+    <!-- desktop column header — hidden on mobile -->
+    <div class="col-head" id="col-head">
+      <h2 id="col-title">Triage</h2>
+      <div class="col-meta" id="col-meta"></div>
+    </div>
+
+    <div id="view-triage">
+      <div class="filter-bar-mobile" id="triage-filter">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="draft">Draft</button>
+        <button class="chip" data-filter="verify">Verify</button>
+        <button class="chip" data-filter="skip">Skip</button>
+        <button class="chip" data-date-filter="today" id="chip-date-today" title="Show only roles triaged today">Today only</button>
+      </div>
+      <!-- Drop-in URL form: paste any career-page URL → server fetches the page,
+           extracts title/company/JD body, then drafts the application directly
+           (skips triage; drop-ins are user-vetted by definition). Result lands
+           in the Drafts tab ready for review. -->
+      <form id="dropin-form" class="dropin-form" onsubmit="submitDropin(event)">
+        <input id="dropin-url" type="url" placeholder="Paste a job URL to draft directly (J&amp;J, iCIMS, any career page…)" required />
+        <button class="btn primary" type="submit" id="dropin-btn">Draft<span class="arrow">→</span></button>
+        <span class="dropin-status" id="dropin-status"></span>
+      </form>
+      <main class="list-area" id="triage-list"></main>
+    </div>
+
+    <div id="view-queue" style="display:none;">
+      <div id="draft-queue-panel"></div>
+      <div id="submit-queue-panel"></div>
+      <main class="list-area" id="queue-list"></main>
+    </div>
+
+    <div id="view-apps" style="display:none;">
+      <main class="list-area" id="apps-list"></main>
+    </div>
+
+    <div id="view-donut" style="display:none;">
+      <div id="donut-queue-panel"></div>
+      <main class="list-area" id="donut-list"></main>
+    </div>
+
+    <div id="view-saved" style="display:none;">
+      <main class="list-area" id="saved-list"></main>
+    </div>
+
+  </div><!-- /.main-col -->
+
+</div><!-- /.shell -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let triageData = null;
+  let appsData = null;
+  let queueData = null;
+  let donutsData = null;
+  let savedData = null;
+  // In-memory mirror of saved.json — Set of "source::key" so renderers in any
+  // view can check "is this row already saved?" cheaply during row rendering.
+  let savedKeys = new Set();
+  let currentFilter = 'all';
+  let currentDateFilter = 'all'; // 'all' | 'today'
+  let currentTab = 'triage';
+  // Per-application donut state cache: appKey ('company::role' lowercased) → state string.
+  // Updated by loadDonuts() so the Submitted view can show "Baking"/"Open" badges.
+  let donutStateByApp = new Map();
+
+  function showTab(name) {
+    currentTab = name;
+    for (const t of ['triage', 'queue', 'apps', 'donut', 'saved']) {
+      const mt = document.getElementById(`tab-${t}`);
+      if (mt) mt.classList.toggle('active', t === name);
+      const rt = document.getElementById(`rail-tab-${t}`);
+      if (rt) rt.classList.toggle('active', t === name);
+      const v = document.getElementById(`view-${t}`);
+      if (v) v.style.display = t === name ? '' : 'none';
+    }
+    const titles = { triage: 'Triage', queue: 'Drafts', apps: 'Submitted', donut: 'Donuts', saved: 'Saved' };
+    const head = document.getElementById('col-head');
+    if (head) {
+      document.getElementById('col-title').textContent = titles[name];
+    }
+    if (name === 'queue') loadQueue();
+    if (name === 'apps') loadApps();
+    if (name === 'donut') loadDonuts();
+    if (name === 'saved') loadSaved();
+    updateColMeta();
+  }
+
+  function updateColMeta() {
+    const meta = document.getElementById('col-meta');
+    if (!meta) return;
+    if (currentTab === 'triage' && triageData) {
+      const datesInfo = triageData.dates && triageData.dates.length > 1 ? `${triageData.dates[triageData.dates.length - 1]} – ${triageData.dates[0]}` : (triageData.date || '');
+      meta.textContent = `${datesInfo} · ${triageData.count || 0} roles`;
+    } else if (currentTab === 'queue' && queueData) {
+      meta.textContent = `${(queueData.items || []).length} drafted`;
+    } else if (currentTab === 'apps' && appsData) {
+      meta.textContent = `${(appsData.items || []).length} submitted`;
+    } else if (currentTab === 'donut' && donutsData) {
+      const items = donutsData.items || [];
+      const baking = items.filter(d => d.state === 'building' || d.state === 'researching' || d.state === 'drafting').length;
+      meta.textContent = `${items.length} donut${items.length===1?'':'s'} · ${baking} baking`;
+    } else if (currentTab === 'saved' && savedData) {
+      const items = savedData.items || [];
+      meta.textContent = `${items.length} saved`;
+    } else {
+      meta.textContent = '';
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function renderLedger(date, counts, total, dates) {
+    const dateLabel = dates && dates.length > 1 ? `${dates[dates.length - 1]} – ${dates[0]}` : date;
+    document.getElementById('stardate').textContent = `Triage / ${dateLabel}`;
+    const stardateRail = document.getElementById('stardate-rail');
+    if (stardateRail) stardateRail.textContent = `Triage / ${dateLabel}`;
+    document.getElementById('ledger').innerHTML = `
+      <div class="ledger-cell"><strong>${total}</strong>fresh</div>
+      <div class="ledger-cell signal"><strong>${counts.draft || 0}</strong>draft</div>
+      <div class="ledger-cell"><strong>${counts.verify || 0}</strong>verify</div>
+      <div class="ledger-cell"><strong>${counts.skip || 0}</strong>skip</div>
+    `;
+    const railLed = document.getElementById('rail-ledger');
+    if (railLed) {
+      railLed.innerHTML = `
+        <div class="rail-ledger-row"><span>Fresh</span><strong>${total}</strong></div>
+        <div class="rail-ledger-row signal"><span>Draft</span><strong>${counts.draft || 0}</strong></div>
+        <div class="rail-ledger-row"><span>Verify</span><strong>${counts.verify || 0}</strong></div>
+        <div class="rail-ledger-row"><span>Skip</span><strong>${counts.skip || 0}</strong></div>
+      `;
+    }
+    // rail filter counts
+    const rcfAll = document.getElementById('rcf-all'); if (rcfAll) rcfAll.textContent = total;
+    const rcfDraft = document.getElementById('rcf-draft'); if (rcfDraft) rcfDraft.textContent = counts.draft || 0;
+    const rcfVerify = document.getElementById('rcf-verify'); if (rcfVerify) rcfVerify.textContent = counts.verify || 0;
+    const rcfSkip = document.getElementById('rcf-skip'); if (rcfSkip) rcfSkip.textContent = counts.skip || 0;
+    // rail nav counts
+    const rcTriage = document.getElementById('rail-count-triage'); if (rcTriage) rcTriage.textContent = total;
+  }
+
+  // Map the scan-history "portal" column (greenhouse-api / ashby-api / lever-api / workday)
+  // into a short, color-coded pill. URL-derived fallback handles older rows whose
+  // scan-history snapshot pre-dates portal capture.
+  function sourcePill(it) {
+    const portal = (it.portal || '').toLowerCase();
+    let label = '', cls = '';
+    if (portal.includes('greenhouse')) { label = 'Greenhouse'; cls = 'greenhouse'; }
+    else if (portal.includes('ashby')) { label = 'Ashby';     cls = 'ashby'; }
+    else if (portal.includes('lever')) { label = 'Lever';     cls = 'lever'; }
+    else if (portal.includes('workday')) { label = 'Workday'; cls = 'workday'; }
+    else if (portal.includes('handshake')) { label = 'Handshake'; cls = 'handshake'; }
+    else if (portal.includes('bd-discovery')) { label = 'Web'; cls = 'web'; }
+    else if (it.url) {
+      const u = it.url.toLowerCase();
+      if (u.includes('myworkdayjobs.com'))      { label = 'Workday';    cls = 'workday'; }
+      else if (u.includes('greenhouse.io'))     { label = 'Greenhouse'; cls = 'greenhouse'; }
+      else if (u.includes('ashbyhq.com'))       { label = 'Ashby';      cls = 'ashby'; }
+      else if (u.includes('lever.co'))          { label = 'Lever';      cls = 'lever'; }
+      else if (u.includes('joinhandshake.com')) { label = 'Handshake';  cls = 'handshake'; }
+      else                                      { label = 'Web';        cls = 'web'; }
+    }
+    if (!label) return '';
+    return `<span class="source-pill ${cls}">${label}</span>`;
+  }
+
+  function renderTriage(data) {
+    const counts = { draft: 0, verify: 0, skip: 0 };
+    for (const it of (data.items || [])) counts[it.action] = (counts[it.action] || 0) + 1;
+    renderLedger(data.date, counts, data.count, data.dates);
+    updateColMeta();
+
+    const list = document.getElementById('triage-list');
+    if (!data.items || data.items.length === 0) {
+      list.innerHTML = `
+        <div class="stage">
+          <div class="stage-icon">∅</div>
+          <div class="stage-title">No triage yet today</div>
+          <div class="stage-sub">Morning chain runs at 6:00 ET</div>
+        </div>`;
+      return;
+    }
+
+    const today = data.date;
+    // "Today only" = triaged today AND posted/seen today (ageDays === 0).
+    // Without the ageDays guard, re-triaged stale roles slip through.
+    const isFreshToday = (it) =>
+      (it.triageDate || today) === today && it.ageDays === 0;
+    const byAction = currentFilter === 'all'
+      ? data.items
+      : data.items.filter(i => i.action === currentFilter);
+    const filtered = currentDateFilter === 'today'
+      ? byAction.filter(isFreshToday)
+      : byAction;
+
+    // Update date-filter counts
+    const todayCount = data.items.filter(isFreshToday).length;
+    const dateAllEl = document.getElementById('rcf-date-all');
+    const dateTodayEl = document.getElementById('rcf-date-today');
+    if (dateAllEl) dateAllEl.textContent = data.items.length;
+    if (dateTodayEl) dateTodayEl.textContent = todayCount;
+
+    if (!filtered.length) {
+      const msg = currentDateFilter === 'today'
+        ? 'No fresh roles today in this filter'
+        : 'No items in this filter';
+      list.innerHTML = `<div class="stage"><div class="stage-icon">⌀</div><div class="stage-sub">${msg}</div></div>`;
+      return;
+    }
+
+    // Group by triageDate: newest first, with section headers
+    const allDates = data.dates || [data.date];
+    const dates = currentDateFilter === 'today' ? [today] : allDates;
+    const groups = [];
+    for (const d of dates) {
+      const items = filtered.filter(it => (it.triageDate || data.date) === d);
+      if (items.length) groups.push({ date: d, items, isNew: d === dates[0] });
+    }
+
+    let html = '';
+    let globalIdx = 0;
+    for (const g of groups) {
+      if (groups.length > 1) {
+        const label = g.isNew ? 'New' : 'Recent';
+        html += `<div class="triage-section-header"><span class="triage-section-label">${label}</span><span class="triage-section-date">${g.date}</span></div>`;
+      }
+      html += g.items.map((it) => {
+        globalIdx++;
+        const i = globalIdx - 1;
+      const sc = Math.max(1, Math.min(5, Math.floor(it.score)));
+      const idx = String(i + 1).padStart(2, '0');
+      const roleArg = JSON.stringify({url: it.url, company: it.company, title: it.title}).replace(/'/g, "&#39;");
+      const slug = (it.company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) + '-' + (it.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40));
+      const isDrafting = draftingSlugs.has(slug) || it.pipelineStatus === 'drafting';
+      const ps = it.pipelineStatus;
+      let draftBtn;
+      if (ps === 'submitted') {
+        draftBtn = `<span class="btn" style="opacity:.5;pointer-events:none;border-color:var(--signal);color:var(--signal)">✓ Submitted</span>`;
+      } else if (ps === 'submitting') {
+        draftBtn = `<span class="btn" style="pointer-events:none;border-color:#b07820;color:#b07820"><span class="refresh-icon spinning-inline">↻</span> Submitting…</span>`;
+      } else if (ps === 'drafted') {
+        draftBtn = `<span class="btn" style="pointer-events:none;border-color:var(--signal);color:var(--signal)">Drafted ✓</span>`;
+      } else if (isDrafting) {
+        draftBtn = `<button class="btn drafting" data-slug="${slug}" disabled><span class="refresh-icon spinning-inline">↻</span><span>Drafting…</span></button>`;
+      } else {
+        const draftBtnClass = it.action === 'skip' ? 'btn' : 'btn primary';
+        draftBtn = `<button class="${draftBtnClass}" data-slug="${slug}" onclick='draftRole(${roleArg})'>Draft<span class="arrow">→</span></button>`;
+      }
+      const actions = `
+        <a class="btn" href="${escapeHtml(it.url)}" target="_blank" rel="noopener">Open<span class="arrow">→</span></a>
+        ${draftBtn}
+      `;
+      const triageStar = savedStarHTML({
+        source: 'triage', key: it.url || `${it.company}::${it.title}`.toLowerCase(),
+        label: `${it.company} — ${it.title}`,
+        meta: { company: it.company, role: it.title, title: it.title, url: it.url, action: it.action, score: it.score },
+      });
+      return `
+        <article class="role">
+          <span class="number">${triageStar}<br>№ ${idx}</span>
+          <div class="role-grid">
+            <div class="score-cell">
+              <div class="score-num s${sc}">${it.score.toFixed(1)}</div>
+              <div class="score-tag ${it.action}">${escapeHtml(it.action)}</div>
+            </div>
+            <div class="role-body">
+              <div class="role-co">${escapeHtml(it.company)}</div>
+              <h2 class="role-title">${escapeHtml(it.title)}</h2>
+              ${it.summary ? `<p class="role-summary">${escapeHtml(it.summary)}</p>` : ''}
+              <p class="role-reason">${escapeHtml(it.reason)}</p>
+              <div class="role-meta">
+                ${it.comp_estimate ? `<span><strong>${escapeHtml(it.comp_estimate)}</strong></span>` : ''}
+                ${it.archetype ? `<span>${escapeHtml(it.archetype)}</span>` : ''}
+                ${it.ageDays != null ? `<span class="age-tag age-${it.ageDays <= 7 ? 'fresh' : it.ageDays <= 30 ? 'recent' : 'stale'}" title="${it.ageFromFirstSeen ? 'Post date unknown — counted from when we first saw this role' : 'Days since the company posted this role'}">${it.ageFromFirstSeen ? '~' : ''}${it.ageDays}d${it.ageFromFirstSeen ? ' seen' : ' ago'}${it.ageDays > 30 && !it.ageFromFirstSeen ? ' · stale' : ''}</span>` : ''}
+                ${sourcePill(it)}
+                ${it.pipelineStatus ? `<span class="pipeline-pill ${it.pipelineStatus}">${it.pipelineStatus}</span>` : ''}
+              </div>
+              <div class="role-actions">${actions}</div>
+            </div>
+            <div class="role-actions-desktop role-actions">${actions}</div>
+          </div>
+        </article>
+      `;
+      }).join('');
+    }
+    list.innerHTML = html;
+  }
+
+  async function loadTriage() {
+    try {
+      const r = await fetch('/api/triage');
+      triageData = await r.json();
+      renderTriage(triageData);
+    } catch (e) {
+      document.getElementById('triage-list').innerHTML = `<div class="stage"><div class="stage-icon">!</div><div class="stage-sub">Failed to load triage</div></div>`;
+    }
+  }
+
+  // Drop-in URL: POST to /api/dropin, poll /api/dropin/:id through both
+  // stages (fetching the page → drafting the application). On success, jump
+  // the user to the Drafts tab so they can review before submitting.
+  // Total budget is generous because drafting can take several minutes.
+  async function submitDropin(ev) {
+    ev.preventDefault();
+    const input = document.getElementById('dropin-url');
+    const btn = document.getElementById('dropin-btn');
+    const status = document.getElementById('dropin-status');
+    const url = input.value.trim();
+    if (!url) return;
+
+    btn.disabled = true;
+    status.className = 'dropin-status';
+    status.textContent = 'Fetching page…';
+
+    try {
+      const r = await fetch('/api/dropin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url }),
+      });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'enqueue failed');
+
+      // Two stages: fetcher (~30-60s) then drafter (~2-5min). Total wait
+      // budget 8 min — drafter has its own internal timeouts.
+      const t0 = Date.now();
+      const BUDGET_MS = 8 * 60 * 1000;
+      let done = null;
+      let lastStage = 'fetching';
+      while (Date.now() - t0 < BUDGET_MS) {
+        await new Promise(r => setTimeout(r, 3000));
+        const pr = await fetch(`/api/dropin/${j.jobId}`);
+        const pj = await pr.json();
+        if (pj.status && pj.status !== 'running') { done = pj; break; }
+        const elapsed = Math.round((Date.now() - t0) / 1000);
+        if (pj.stage && pj.stage !== lastStage) lastStage = pj.stage;
+        if (lastStage === 'drafting' && pj.title) {
+          status.textContent = `Drafting ${pj.company} — ${pj.title.slice(0, 40)}… (${elapsed}s)`;
+        } else if (lastStage === 'drafting') {
+          status.textContent = `Drafting application… (${elapsed}s)`;
+        } else {
+          status.textContent = `Fetching page… (${elapsed}s)`;
+        }
+      }
+      if (!done) throw new Error('timed out waiting for draft');
+      if (done.status !== 'done') throw new Error(done.error || 'failed');
+
+      status.className = 'dropin-status ok';
+      status.textContent = `Drafted: ${done.company || '?'} — ${done.title || 'untitled'} · check Drafts tab`;
+      input.value = '';
+      // Jump to Drafts so the user can review what came back.
+      if (typeof showTab === 'function') showTab('queue');
+      if (typeof loadQueue === 'function') await loadQueue();
+    } catch (e) {
+      status.className = 'dropin-status fail';
+      status.textContent = `✗ ${e.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function confidenceEmoji(c) {
+    return c === 'green' ? '🟢' : c === 'yellow' ? '🟡' : c === 'red' ? '🔴' : '·';
+  }
+  function confidenceClass(c) {
+    return c === 'green' ? 'conf-green' : c === 'yellow' ? 'conf-yellow' : c === 'red' ? 'conf-red' : '';
+  }
+
+  async function renderDraftQueuePanel() {
+    const panel = document.getElementById('draft-queue-panel');
+    if (!panel) return;
+    try {
+      const r = await fetch('/api/draft-queue');
+      const q = await r.json();
+      const { running, queued, lockHolder } = q;
+      if (!running.length && !queued.length) {
+        panel.innerHTML = '';
+        return;
+      }
+      const rows = [
+        ...running.map(it => {
+          const status = it.waitingForLock
+            ? `<div class="queue-row-status queued" title="Waiting for the Playwright profile lock — a submitter is using Chrome">Waiting for browser</div>`
+            : `<div class="queue-row-status drafting">Drafting</div>`;
+          return `
+          <div class="queue-row">
+            <div class="queue-row-label">
+              <span class="co">${escapeHtml(it.company || '?')}</span>
+              <span class="ti">${escapeHtml(it.title || '')}</span>
+            </div>
+            ${status}
+          </div>`;
+        }),
+        ...queued.map(it => `
+          <div class="queue-row">
+            <div class="queue-row-label">
+              <span class="co">${escapeHtml(it.company || '?')}</span>
+              <span class="ti">${escapeHtml(it.title || '')}</span>
+            </div>
+            <div class="queue-row-status queued">Queued</div>
+          </div>`),
+      ];
+      // If lock is held by a submitter (not one of our drafts), call it out
+      let lockNote = '';
+      if (lockHolder && !lockHolder.label?.startsWith('drafter:')) {
+        lockNote = `<div class="queue-section-label" style="font-weight:400;opacity:.7">⏳ ${escapeHtml(lockHolder.label || 'unknown')} holds the browser</div>`;
+      }
+      panel.innerHTML = `
+        <div class="queue-panel">
+          <div class="queue-section-label">Draft Queue · ${running.length} running · ${queued.length} waiting</div>
+          ${lockNote}
+          ${rows.join('')}
+        </div>`;
+    } catch { panel.innerHTML = ''; }
+  }
+
+  async function renderSubmitQueuePanel() {
+    const panel = document.getElementById('submit-queue-panel');
+    if (!panel) return;
+    try {
+      const r = await fetch('/api/submit-queue');
+      const q = await r.json();
+      const all = q.items || [];
+      const active = all.filter(i =>
+        ['queued', 'submitting', 'waiting-user'].includes(i.status)
+      );
+      // Show last few finished items too so failed runs are visible and retryable.
+      // Sort by finishedAt desc, take 5.
+      const finished = all
+        .filter(i => ['failed', 'done'].includes(i.status) && i.finishedAt)
+        .sort((a, b) => (b.finishedAt || '').localeCompare(a.finishedAt || ''))
+        .slice(0, 5);
+      if (!active.length && !finished.length) {
+        panel.innerHTML = `<div class="queue-panel"><div class="queue-section-label">Submit Queue</div><div class="queue-panel-empty">Queue is empty</div></div>`;
+        return;
+      }
+      const counts = active.reduce((a, x) => { a[x.status] = (a[x.status] || 0) + 1; return a; }, {});
+      const summary = active.length
+        ? Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(' · ')
+        : 'idle';
+      const renderRow = (it) => {
+        let action = '';
+        if (it.status === 'waiting-user') {
+          action = `<button onclick="focusDraftAndScroll('${escapeHtml(it.slug)}')">Answer</button><button onclick="cancelQueueItem('${escapeHtml(it.id)}')">Cancel</button>`;
+        } else if (it.status === 'queued') {
+          action = `<button onclick="cancelQueueItem('${escapeHtml(it.id)}')">Cancel</button>`;
+        } else if (it.status === 'failed') {
+          // Retry re-enqueues from the same draft. submitDraft() handles confirm/toast.
+          action = `<button onclick="markApplied('${escapeHtml(it.id)}', '${escapeHtml((it.company || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.title || '').replace(/'/g, "\\'"))}')">Mark Applied</button><button class="primary" onclick="submitDraft('${escapeHtml(it.slug)}', '${escapeHtml(it.date)}', '${escapeHtml((it.company || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.title || '').replace(/'/g, "\\'"))}')">Retry</button>`;
+        }
+        const errSnippet = it.lastError
+          ? `<div class="queue-row-err" title="${escapeHtml(it.lastError)}">${escapeHtml(it.lastError.slice(0, 80))}</div>`
+          : '';
+        return `
+          <div class="queue-row">
+            <div class="queue-row-label">
+              <span class="co">${escapeHtml(it.company || '?')}</span>
+              <span class="ti">${escapeHtml(it.title || '')}</span>
+              ${errSnippet}
+            </div>
+            <div class="queue-row-status ${escapeHtml(it.status)}">${escapeHtml(it.status)}</div>
+            <div class="queue-row-actions">${action}</div>
+          </div>`;
+      };
+      const finishedSection = finished.length
+        ? `<div class="queue-section-label" style="margin-top:8px;opacity:.7">Recent · ${finished.length}</div>${finished.map(renderRow).join('')}`
+        : '';
+      panel.innerHTML = `
+        <div class="queue-panel">
+          <div class="queue-section-label">Submit Queue · ${escapeHtml(summary)}</div>
+          ${active.map(renderRow).join('')}
+          ${finishedSection}
+        </div>`;
+    } catch (e) {
+      panel.innerHTML = '';
+    }
+  }
+
+  async function cancelQueueItem(id) {
+    if (!confirm('Cancel this queued submission?')) return;
+    await fetch(`/api/submit-queue/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
+    renderSubmitQueuePanel();
+  }
+
+  async function markApplied(id, company, title) {
+    if (!confirm(`Mark as applied?\n\n${company} — ${title}\n\nThis marks the submission as done (applied) without retrying.`)) return;
+    await fetch(`/api/submit-queue/${encodeURIComponent(id)}/mark-applied`, { method: 'POST' });
+    showToast('Marked as applied');
+    renderSubmitQueuePanel();
+  }
+
+  // Cancel/delete a draft entirely. Removes the draft JSON file and any
+  // pending submit-queue items for the slug. Confirms first because this
+  // is destructive — re-drafting the same role costs another LLM round.
+  async function cancelDraft(slug, date, company, title) {
+    if (!confirm(`Delete this draft?\n\n${company} — ${title}\n\nThis removes the drafted answers and cover letter, plus cancels any pending submit. The role is still in scan-history so it can be re-triaged.`)) return;
+    try {
+      const r = await fetch(`/api/queue/${encodeURIComponent(date)}/${encodeURIComponent(slug)}`, { method: 'DELETE' });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+      // Reload the drafts list so the deleted card disappears
+      if (typeof loadQueue === 'function') await loadQueue();
+    } catch (e) {
+      alert('Failed to cancel draft: ' + e.message);
+    }
+  }
+
+  function focusDraftAndScroll(slug) {
+    // Switch to Drafts tab, scroll to the matching draft, focus the unknown-q textarea if present
+    showTab('queue');
+    setTimeout(() => {
+      const banner = document.getElementById(`unknown-q-${slug}`);
+      if (banner) {
+        banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const ta = banner.querySelector('.unknown-q-textarea');
+        if (ta) setTimeout(() => ta.focus(), 400);
+        return;
+      }
+      const card = document.querySelector(`.draft-card[data-slug="${slug}"]`);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        card.style.outline = '2px solid var(--warn)';
+        setTimeout(() => { card.style.outline = ''; }, 2000);
+      }
+    }, 200);
+  }
+
+  async function loadQueue() {
+    renderDraftQueuePanel();
+    renderSubmitQueuePanel();
+
+    // Fetch submit-queue so we can show each draft's submit-queue status
+    // (queued / submitting / waiting-user) on the card. Most recent entry per
+    // slug wins (in case a slug was queued multiple times).
+    let submitQueueByslug = {};
+    try {
+      const sq = await fetch('/api/submit-queue').then(r => r.json());
+      for (const it of (sq.items || [])) {
+        if (!['queued', 'submitting', 'waiting-user'].includes(it.status)) continue;
+        const existing = submitQueueByslug[it.slug];
+        // Prefer the most recent (or active) entry. submitting/waiting-user
+        // beat queued; otherwise compare by createdAt/updatedAt.
+        if (!existing || it.status === 'submitting' || it.status === 'waiting-user') {
+          submitQueueByslug[it.slug] = it;
+        }
+      }
+    } catch {}
+
+    try {
+      const r = await fetch('/api/queue');
+      queueData = await r.json();
+      const list = document.getElementById('queue-list');
+      const items = queueData.items || [];
+      const rc = document.getElementById('rail-count-queue'); if (rc) rc.textContent = items.length;
+      updateColMeta();
+      // Stash for renderer to use
+      window.__submitQueueByslug = submitQueueByslug;
+
+      // Snapshot any in-progress edits before re-rendering, so we can re-hydrate
+      const editingState = new Map();
+      for (const a of document.querySelectorAll('.answer.editing')) {
+        const k = editKey(a);
+        const ta = a.querySelector('.answer-edit');
+        if (ta) editingState.set(k, ta.value);
+      }
+
+      if (!items.length) {
+        list.innerHTML = `
+          <div class="stage">
+            <div class="stage-icon">◇</div>
+            <div class="stage-title">No drafts yet</div>
+            <div class="stage-sub">Tap Draft on any triage row</div>
+          </div>`;
+        return;
+      }
+      list.innerHTML = items.map((it, i) => {
+        const idx = String(i + 1).padStart(2, '0');
+        const submitReady = it.submitReady !== false && it.status === 'ready';
+        const statusLabel = it.status === 'drafting' ? 'Drafting…'
+                          : it.status === 'failed' ? 'Failed'
+                          : submitReady ? 'Ready' : 'Needs review';
+        const statusClass = it.status === 'drafting' ? 'drafting' : submitReady ? 'ready' : 'review';
+
+        const counts = (it.answers || []).reduce((a, x) => { a[x.confidence] = (a[x.confidence] || 0) + 1; return a; }, {});
+        const summary = `${(it.answers || []).length} answers · 🟢${counts.green || 0}  🟡${counts.yellow || 0}  🔴${counts.red || 0}`;
+
+        const coverSection = it.coverLetter
+          ? `<details class="draft-section cover-section">
+               <summary>Cover letter</summary>
+               <div class="cover-view">
+                 <div class="draft-body cover-body">${escapeHtml(it.coverLetter)}</div>
+                 <textarea class="cover-edit" rows="14">${escapeHtml(it.coverLetter)}</textarea>
+                 <div class="cover-actions">
+                   <span class="cover-edit-trigger" onclick="startEditCover(this)">Edit cover letter</span>
+                 </div>
+                 <div class="cover-edit-bar">
+                   <button class="answer-edit-btn primary" onclick="saveCover(this)">Save cover letter</button>
+                   <button class="answer-edit-btn" onclick="cancelEditCover(this)">Cancel</button>
+                 </div>
+               </div>
+             </details>`
+          : '';
+
+        const answersBlock = (it.answers || []).map((a, ai) => `
+          <div class="answer ${confidenceClass(a.confidence)}" data-slug="${escapeHtml(it.slug || '')}" data-aidx="${ai}">
+            <div class="answer-q">
+              <span class="q-conf">${confidenceEmoji(a.confidence)}</span>
+              <span class="q-num">Q${ai + 1}.</span>
+              <span class="q-text">${escapeHtml(a.question)}</span>
+            </div>
+            <div class="answer-a">${escapeHtml(a.answer)}</div>
+            <textarea class="answer-edit" rows="6">${escapeHtml(a.answer)}</textarea>
+            <div class="answer-actions">
+              <span class="answer-edit-trigger" onclick="startEditAnswer(this)">Edit</span>
+              <span class="answer-edit-trigger" onclick="redraftAnswer(this)" style="margin-left:10px" title="Have Claude write a fresh answer using JD + CV + other approved answers for tone">✨ Redraft</span>
+            </div>
+            <div class="answer-edit-bar">
+              <button class="answer-edit-btn primary" onclick="saveAnswer(this)">Save</button>
+              <button class="answer-edit-btn" onclick="cancelEditAnswer(this)">Cancel</button>
+            </div>
+          </div>
+        `).join('');
+
+        // Render the unknown-q banner only when the queue item is actually
+        // waiting-user AND has a populated unknownQuestion. The map now
+        // includes queued/submitting entries too, so we must guard the
+        // dereference — otherwise sqItem.unknownQuestion.question throws.
+        const sqItem = (window.__submitQueueByslug || {})[it.slug];
+        const hasUnknownQ = sqItem && sqItem.status === 'waiting-user' && sqItem.unknownQuestion && sqItem.unknownQuestion.question;
+        const unknownBanner = hasUnknownQ ? `
+          <div class="unknown-q-banner" id="unknown-q-${escapeHtml(it.slug)}" data-queue-id="${escapeHtml(sqItem.id)}">
+            <div class="unknown-q-label">⏸ Submission paused, needs your answer</div>
+            <div class="unknown-q-question">${escapeHtml(sqItem.unknownQuestion.question)}</div>
+            <div class="unknown-q-context">${escapeHtml((sqItem.unknownQuestion.context || '').slice(0, 600))}</div>
+            <textarea class="unknown-q-textarea" placeholder="Your answer (will be saved to learned answers and the submission will resume)"></textarea>
+            <div class="unknown-q-actions">
+              <button class="btn" onclick="draftUnknownAnswer('${escapeHtml(sqItem.id)}', '${escapeHtml(it.slug)}')">✨ Draft answer</button>
+              <button class="btn primary" onclick="answerUnknown('${escapeHtml(sqItem.id)}', '${escapeHtml(it.slug)}')">Save & resume<span class="arrow">→</span></button>
+              <button class="btn" onclick="cancelUnknownSubmission('${escapeHtml(sqItem.id)}', '${escapeHtml(it.company || '')}')">Cancel submission</button>
+            </div>
+          </div>` : '';
+
+        const draftStar = savedStarHTML({
+          source: 'queue', key: `${it.date || ''}::${it.slug || ''}`,
+          label: `${it.company || '?'} — ${it.title || '?'}`,
+          meta: { company: it.company, role: it.title, title: it.title, url: it.url, slug: it.slug, date: it.date },
+        });
+        // If this draft is already in the submit queue, show its queue state
+        // as a pill + swap the per-card Submit button for queue-appropriate
+        // actions (Cancel queued / In progress / Answer for waiting-user).
+        const sqItem2 = (submitQueueByslug || {})[it.slug];
+        let queueBadge = '';
+        if (sqItem2) {
+          const qsLabel = sqItem2.status === 'submitting' ? '▶ Submitting'
+                       : sqItem2.status === 'queued'     ? '⏳ Queued'
+                       : sqItem2.status === 'waiting-user' ? '⏸ Needs answer'
+                       : sqItem2.status;
+          const qsClass = sqItem2.status === 'submitting' ? 'submitting'
+                       : sqItem2.status === 'waiting-user' ? 'waiting-user'
+                       : 'queued';
+          queueBadge = `<span class="status-pill ${qsClass}" title="${escapeHtml(sqItem2.status)} in submit queue">${qsLabel}</span>`;
+        }
+        // Per-card action button — different per state to prevent double-submits.
+        let actionBtn;
+        if (it.status === 'failed') {
+          actionBtn = `<button class="btn" onclick="skipDraftAndSubmit('${escapeHtml((it.slug || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.date || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.company || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.title || '').replace(/'/g, "\\'"))}')">Skip draft & submit</button>
+                       <button class="btn primary" onclick="redraftRole('${escapeHtml((it.url || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.company || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.title || '').replace(/'/g, "\\'"))}')">Re-draft<span class="arrow">→</span></button>`;
+        } else if (sqItem2 && sqItem2.status === 'submitting') {
+          actionBtn = `<button class="btn" disabled title="Submission in progress on the VM">▶ Submitting…</button>`;
+        } else if (sqItem2 && sqItem2.status === 'queued') {
+          actionBtn = `<button class="btn" onclick="cancelQueueItem('${escapeHtml(sqItem2.id)}')">Cancel queued</button>`;
+        } else if (sqItem2 && sqItem2.status === 'waiting-user') {
+          actionBtn = `<button class="btn primary" onclick="focusDraftAndScroll('${escapeHtml(it.slug)}')">Answer<span class="arrow">→</span></button>`;
+        } else {
+          actionBtn = `<button class="btn primary" ${!submitReady ? 'disabled title="Edit any 🔴 answers first"' : ''} onclick="submitDraft('${escapeHtml((it.slug || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.date || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.company || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.title || '').replace(/'/g, "\\'"))}')">Submit<span class="arrow">→</span></button>`;
+        }
+
+        return `
+        <article class="draft-card" data-slug="${escapeHtml(it.slug || '')}" data-date="${escapeHtml(it.date || '')}">
+          <header class="draft-head">
+            <span class="draft-head-num">${draftStar} № ${idx}</span>
+            <div class="draft-head-info">
+              <div class="draft-head-co">${escapeHtml(it.company || '?')}</div>
+              <h2 class="draft-head-title">${escapeHtml(it.title || '?')}</h2>
+              <div class="draft-head-meta">
+                <span class="status-pill ${statusClass}">${escapeHtml(statusLabel)}</span>
+                ${queueBadge}
+                <span>${escapeHtml(it.date || '')}</span>
+                <span>${escapeHtml(summary)}</span>
+                ${/myworkdayjobs\.com/i.test(it.url || '') ? `<span class="workday-badge" title="Workday tenant: signup + Gmail verify on first run">Workday</span>` : ''}
+              </div>
+            </div>
+            <div class="draft-head-actions">
+              ${it.url ? `<a class="btn" href="${escapeHtml(it.url)}" target="_blank" rel="noopener">Open<span class="arrow">→</span></a>` : ''}
+              <button class="btn btn-danger" onclick="cancelDraft('${escapeHtml((it.slug || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.date || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.company || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.title || '').replace(/'/g, "\\'"))}')">Cancel</button>
+              ${actionBtn}
+            </div>
+          </header>
+          ${it.status === 'failed' && it.error
+            ? `<div class="draft-error-banner"><span class="label">Draft failed</span>${escapeHtml(it.error)}</div>`
+            : ''}
+          ${unknownBanner}
+          ${(() => {
+            const a = it.lastSubmitAttempt;
+            if (!a) return '';
+            const t = new Date(a.at).toLocaleString();
+            let icon, klass, msg;
+            if (a.outcome === 'submitted') { icon = '✅'; klass = 'submit-attempt-ok'; msg = `Submitted ${t}` + (a.confirmation ? `: ${a.confirmation.slice(0, 200)}` : ''); }
+            else if (a.outcome === 'waiting-user') { icon = '❓'; klass = 'submit-attempt-pending'; msg = `Waiting for your input (${t})`; }
+            else if (a.outcome === 'blocked') { icon = '🚫'; klass = 'submit-attempt-fail'; msg = `Blocked ${t}: ${a.error || ''}`; }
+            else { icon = '❌'; klass = 'submit-attempt-fail'; msg = `Failed ${t}: ${a.error || 'unknown error'}`; }
+            return `<div class="submit-attempt ${klass}">${icon} ${escapeHtml(msg)}</div>`;
+          })()}
+          ${coverSection}
+          ${answersBlock ? `<div class="answers-list">${answersBlock}</div>` : ''}
+        </article>`;
+      }).join('');
+
+      // Re-hydrate any in-progress edits that survived the re-render.
+      // Use both DOM-snapshot (just-now) and pendingEdits (survives full reloads).
+      for (const a of document.querySelectorAll('.answer')) {
+        const k = editKey(a);
+        const live = editingState.get(k);
+        const persisted = pendingEdits.get(k);
+        const restored = live ?? persisted;
+        if (restored !== undefined) {
+          const ta = a.querySelector('.answer-edit');
+          if (ta) ta.value = restored;
+          a.classList.add('editing');
+          // Mark dirty if the restored text differs from saved
+          const saved = a.querySelector('.answer-a').textContent;
+          if (restored !== saved) a.classList.add('dirty');
+        }
+      }
+    } catch (e) {
+      console.error('loadQueue failed:', e);
+      const msg = (e && e.message) || String(e);
+      document.getElementById('queue-list').innerHTML = `<div class="stage"><div class="stage-icon">!</div><div class="stage-title">Failed to load drafts</div><div class="stage-sub" style="font-family:monospace;font-size:11px;color:#c44">${msg.replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</div></div>`;
+    }
+  }
+
+  // === Inline answer edit ===
+  // Track in-progress edits so a re-render or save-elsewhere doesn't blow them away.
+  // Key: `${date}|${slug}|${aidx}`  →  draft text
+  const pendingEdits = new Map();
+
+  function editKey(answerEl) {
+    const card = answerEl.closest('.draft-card');
+    return `${card?.dataset.date || ''}|${card?.dataset.slug || ''}|${answerEl.dataset.aidx || ''}`;
+  }
+
+  function startEditAnswer(triggerEl) {
+    const answer = triggerEl.closest('.answer');
+    if (!answer) return;
+    answer.classList.add('editing');
+    const ta = answer.querySelector('.answer-edit');
+    if (ta) {
+      // Hydrate from pending edits if there are any
+      const k = editKey(answer);
+      if (pendingEdits.has(k)) ta.value = pendingEdits.get(k);
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      // Mark as dirty as soon as user types
+      ta.addEventListener('input', () => {
+        pendingEdits.set(editKey(answer), ta.value);
+        answer.classList.add('dirty');
+      }, { once: false });
+    }
+  }
+
+  function cancelEditAnswer(btnEl) {
+    const answer = btnEl.closest('.answer');
+    if (!answer) return;
+    const ta = answer.querySelector('.answer-edit');
+    const orig = answer.querySelector('.answer-a').textContent;
+    if (ta) ta.value = orig;
+    pendingEdits.delete(editKey(answer));
+    answer.classList.remove('editing');
+    answer.classList.remove('dirty');
+  }
+
+  // Have Claude rewrite a specific draft answer using JD + CV + other approved
+  // answers for tone. Pre-fills the textarea + opens edit mode so the user
+  // edits before saving. Same shape as draftUnknownAnswer but targets an
+  // existing answer card.
+  async function redraftAnswer(triggerEl) {
+    const answer = triggerEl.closest('.answer');
+    const card = triggerEl.closest('.draft-card');
+    if (!answer || !card) return;
+    const slug = card.dataset.slug;
+    const date = card.dataset.date;
+    const aidx = parseInt(answer.dataset.aidx, 10);
+    if (!slug || !date || isNaN(aidx)) { showToast('Could not identify the answer'); return; }
+    if (!confirm('Have Claude rewrite this answer from scratch?\n\nYour current text will move into the editor where you can compare before saving. (No save happens automatically.)')) return;
+
+    const origTriggerText = triggerEl.textContent;
+    triggerEl.textContent = '✨ Drafting…';
+    triggerEl.style.pointerEvents = 'none';
+    try {
+      const r = await fetch(`/api/queue/${encodeURIComponent(date)}/${encodeURIComponent(slug)}/redraft-answer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ aidx }),
+      });
+      const j = await r.json();
+      if (!r.ok) { showToast('Redraft failed: ' + (j.error || r.status)); return; }
+      // Open edit mode (this puts the textarea visible + lets the user save)
+      // and overwrite its content with the new answer.
+      if (typeof startEditAnswer === 'function') startEditAnswer(answer.querySelector('.answer-edit-trigger'));
+      const ta = answer.querySelector('.answer-edit');
+      if (ta) {
+        ta.value = j.answer || '';
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      }
+      // Track the edit so re-renders don't blow it away
+      const k = editKey(answer);
+      if (typeof pendingEdits !== 'undefined' && pendingEdits?.set) pendingEdits.set(k, j.answer || '');
+      answer.classList.add('editing', 'dirty');
+      showToast('Drafted — review + save');
+    } catch (e) {
+      showToast('Redraft failed: ' + e.message);
+    } finally {
+      triggerEl.textContent = origTriggerText;
+      triggerEl.style.pointerEvents = '';
+    }
+  }
+
+  async function saveAnswer(btnEl) {
+    const answer = btnEl.closest('.answer');
+    if (!answer) return;
+    const card = answer.closest('.draft-card');
+    if (!card) return;
+    const slug = card.dataset.slug;
+    const date = card.dataset.date;
+    const aidx = parseInt(answer.dataset.aidx, 10);
+    const newText = answer.querySelector('.answer-edit').value;
+
+    btnEl.disabled = true;
+    btnEl.textContent = 'Saving…';
+
+    try {
+      const r = await fetch(`/api/queue/${date}/${encodeURIComponent(slug)}/answer/${aidx}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answer: newText }),
+      });
+      if (!r.ok) throw new Error('save failed');
+      const result = await r.json();
+
+      // Update only THIS answer's DOM, in place. Don't reload the full queue
+      // because that would clobber other in-progress edits.
+      answer.querySelector('.answer-a').textContent = newText;
+      answer.classList.remove('editing');
+      answer.classList.remove('dirty');
+      pendingEdits.delete(editKey(answer));
+      btnEl.textContent = 'Save';
+      btnEl.disabled = false;
+
+      // If the server promoted this from red → yellow, update the visible class + emoji
+      // (we don't know the prior color from here, so just reload the confidence dot)
+      // Keep it simple: re-fetch only this draft and update its head meta.
+      try {
+        const single = await fetch(`/api/queue/${date}/${encodeURIComponent(slug)}`).then(r => r.json());
+        // Update the answer-q confidence dot
+        const ans = single.answers?.[aidx];
+        if (ans) {
+          const dot = answer.querySelector('.q-conf');
+          if (dot) dot.textContent = confidenceEmoji(ans.confidence);
+          answer.classList.remove('conf-red', 'conf-yellow', 'conf-green');
+          answer.classList.add(confidenceClass(ans.confidence));
+        }
+        // Update the head status pill + summary line
+        updateDraftHead(card, single);
+      } catch {}
+
+      showToast('Saved');
+    } catch (e) {
+      btnEl.disabled = false;
+      btnEl.textContent = 'Save';
+      showToast('Save failed');
+    }
+  }
+
+  // === Draft an answer for an unknown question using Claude ===
+  // Sends question + JD + CV + question-context to the server, gets back a
+  // draft, pre-fills the textarea. User edits, then hits "Save & resume".
+  async function draftUnknownAnswer(queueItemId, slug) {
+    const banner = document.getElementById(`unknown-q-${slug}`);
+    if (!banner) return;
+    const ta = banner.querySelector('.unknown-q-textarea');
+    if (!ta) return;
+    if (ta.value.trim() && !confirm('Overwrite the existing draft with a new one?')) return;
+    const draftBtn = banner.querySelector('button.btn:nth-of-type(1)');
+    const orig = draftBtn?.textContent;
+    if (draftBtn) { draftBtn.disabled = true; draftBtn.textContent = '✨ Drafting…'; }
+    try {
+      const r = await fetch(`/api/submit-queue/${encodeURIComponent(queueItemId)}/draft-answer`, { method: 'POST' });
+      const j = await r.json();
+      if (!r.ok) { showToast('Draft failed: ' + (j.error || r.status)); return; }
+      ta.value = j.answer || '';
+      ta.focus();
+      // Move cursor to end so editing feels natural
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      showToast('Drafted — edit + send when ready');
+    } catch (e) {
+      showToast('Draft failed: ' + e.message);
+    } finally {
+      if (draftBtn) { draftBtn.disabled = false; draftBtn.textContent = orig || '✨ Draft answer'; }
+    }
+  }
+
+  // === Answer an unknown question and resume the queue ===
+  async function answerUnknown(queueItemId, slug) {
+    const banner = document.getElementById(`unknown-q-${slug}`);
+    if (!banner) return;
+    const ta = banner.querySelector('.unknown-q-textarea');
+    const answer = (ta?.value || '').trim();
+    if (!answer) {
+      showToast('Type an answer first');
+      ta?.focus();
+      return;
+    }
+    showToast('Saving and resuming...');
+    try {
+      const r = await fetch(`/api/submit-queue/${encodeURIComponent(queueItemId)}/answer-unknown`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ answer }),
+      });
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        showToast(err.error || 'Save failed');
+        return;
+      }
+      showToast('Answered, resuming submission');
+      // Re-render so the banner disappears and the answer joins the answers list
+      loadQueue();
+      renderSubmitQueuePanel();
+    } catch (e) {
+      showToast('Save failed');
+    }
+  }
+
+  async function cancelUnknownSubmission(queueItemId, company) {
+    if (!confirm(`Cancel ${company} submission entirely?`)) return;
+    await fetch(`/api/submit-queue/${encodeURIComponent(queueItemId)}/cancel`, { method: 'POST' });
+    showToast('Cancelled');
+    loadQueue();
+    renderSubmitQueuePanel();
+  }
+
+  // === Skip draft & submit ===
+  // Used when the drafter failed but the candidate wants to push the role to the
+  // auto-submitter anyway. Resets the draft status to 'ready' (so /api/submit
+  // accepts it), then enqueues. Submitter runs with no drafted answers, so
+  // expect lots of unknown-question events as it walks the form.
+  async function skipDraftAndSubmit(slug, date, company, title) {
+    if (!confirm(`Skip drafting and queue ${company} - ${title} for auto-submit?\n\nThe drafter failed, so there are no pre-filled answers. The auto-submitter will fill the form live from your CV/profile and pause on each unknown question. Expect to answer questions in the UI as it goes.`)) return;
+    showToast(`Queuing ${company}...`);
+    try {
+      const r = await fetch(`/api/queue/${encodeURIComponent(date)}/${encodeURIComponent(slug)}/skip-draft`, {
+        method: 'POST',
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        showToast(data.error || 'Queue failed');
+        return;
+      }
+      showToast(`${company} queued for submit`);
+      if (typeof loadQueue === 'function') await loadQueue();
+    } catch (e) {
+      showToast('Queue failed');
+    }
+  }
+
+  // === Re-draft a failed draft ===
+  // Hits POST /api/draft with the same url/company/title to re-trigger
+  // the drafter. Used on cards whose status is 'failed' (drafter died
+  // before producing a usable draft, eg. login wall, page parse error).
+  async function redraftRole(url, company, title) {
+    if (!confirm(`Re-draft ${company} - ${title}?\n\nThis re-runs the drafter from scratch. Costs a fresh LLM round (~$0.30-1.00).`)) return;
+    showToast(`Re-drafting ${company}...`);
+    try {
+      const r = await fetch('/api/draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, company, title }),
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        showToast(data.error || 'Re-draft failed');
+        return;
+      }
+      showToast(`${company} re-drafting (~3 min)`);
+      // Refresh after a beat so the card flips to 'drafting'
+      setTimeout(() => loadQueue && loadQueue(), 1500);
+    } catch (e) {
+      showToast('Re-draft failed');
+    }
+  }
+
+  // === Submit draft (enqueue) ===
+  async function submitDraft(slug, date, company, title) {
+    if (!confirm(`Queue submission for ${company} - ${title}?\n\nThe worker on the VM will fill and submit autonomously. If it hits an unknown question, you'll be pinged on Telegram.`)) {
+      return;
+    }
+    showToast(`Queuing ${company}...`);
+    try {
+      const r = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, date }),
+      });
+      const data = await r.json();
+      if (!r.ok || !data.ok) {
+        showToast(data.error || 'Queue failed');
+        return;
+      }
+      showToast(`${company} queued`);
+      // Bump to Drafts tab and refresh queue panel
+      showTab('queue');
+    } catch (e) {
+      showToast('Queue failed');
+    }
+  }
+
+  // Auto-refresh queue panel every 4 sec while on Drafts tab
+  setInterval(() => {
+    if (currentTab === 'queue') { renderDraftQueuePanel(); renderSubmitQueuePanel(); }
+  }, 4000);
+
+  // === Cover letter edit ===
+  function coverKey(coverEl) {
+    const card = coverEl.closest('.draft-card');
+    return `${card?.dataset.date || ''}|${card?.dataset.slug || ''}|cover`;
+  }
+
+  function startEditCover(triggerEl) {
+    const cover = triggerEl.closest('.cover-section');
+    if (!cover) return;
+    cover.classList.add('editing');
+    const ta = cover.querySelector('.cover-edit');
+    if (ta) {
+      const k = coverKey(cover);
+      if (pendingEdits.has(k)) ta.value = pendingEdits.get(k);
+      ta.focus();
+      ta.setSelectionRange(0, 0);
+      ta.scrollTop = 0;
+      ta.addEventListener('input', () => {
+        pendingEdits.set(coverKey(cover), ta.value);
+        cover.classList.add('dirty');
+      });
+    }
+  }
+
+  function cancelEditCover(btnEl) {
+    const cover = btnEl.closest('.cover-section');
+    if (!cover) return;
+    const orig = cover.querySelector('.cover-body').textContent;
+    const ta = cover.querySelector('.cover-edit');
+    if (ta) ta.value = orig;
+    pendingEdits.delete(coverKey(cover));
+    cover.classList.remove('editing', 'dirty');
+  }
+
+  async function saveCover(btnEl) {
+    const cover = btnEl.closest('.cover-section');
+    if (!cover) return;
+    const card = cover.closest('.draft-card');
+    if (!card) return;
+    const slug = card.dataset.slug;
+    const date = card.dataset.date;
+    const newText = cover.querySelector('.cover-edit').value;
+
+    btnEl.disabled = true;
+    btnEl.textContent = 'Saving…';
+
+    try {
+      const r = await fetch(`/api/queue/${date}/${encodeURIComponent(slug)}/cover`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ coverLetter: newText }),
+      });
+      if (!r.ok) throw new Error('save failed');
+      // Update only the visible body text, in place
+      cover.querySelector('.cover-body').textContent = newText;
+      cover.classList.remove('editing', 'dirty');
+      pendingEdits.delete(coverKey(cover));
+      btnEl.textContent = 'Save cover letter';
+      btnEl.disabled = false;
+      showToast('Cover letter saved');
+    } catch (e) {
+      btnEl.disabled = false;
+      btnEl.textContent = 'Save cover letter';
+      showToast('Save failed');
+    }
+  }
+
+  function updateDraftHead(card, draftData) {
+    const counts = (draftData.answers || []).reduce((a, x) => { a[x.confidence] = (a[x.confidence] || 0) + 1; return a; }, {});
+    const summary = `${(draftData.answers || []).length} answers · 🟢${counts.green || 0}  🟡${counts.yellow || 0}  🔴${counts.red || 0}`;
+    const submitReady = draftData.submitReady !== false && draftData.status === 'ready';
+    const statusLabel = submitReady ? 'Ready' : 'Needs review';
+    const statusClass = submitReady ? 'ready' : 'review';
+
+    const pill = card.querySelector('.status-pill');
+    if (pill) {
+      pill.textContent = statusLabel;
+      pill.classList.remove('ready', 'review', 'drafting');
+      pill.classList.add(statusClass);
+    }
+    // The third metadata span is the answer summary
+    const meta = card.querySelector('.draft-head-meta');
+    if (meta) {
+      const spans = meta.querySelectorAll('span');
+      if (spans[2]) spans[2].textContent = summary;
+    }
+    // Submit button enable/disable
+    const submitBtn = card.querySelector('.draft-head-actions .btn.primary');
+    if (submitBtn) {
+      submitBtn.disabled = !submitReady;
+      if (!submitReady) submitBtn.title = 'Edit any 🔴 answers before submitting';
+      else submitBtn.removeAttribute('title');
+    }
+  }
+
+  async function loadApps() {
+    try {
+      const r = await fetch('/api/applications');
+      appsData = await r.json();
+      const list = document.getElementById('apps-list');
+      const items = appsData.items || [];
+      const rc = document.getElementById('rail-count-apps'); if (rc) rc.textContent = items.length;
+      updateColMeta();
+      if (!items.length) {
+        list.innerHTML = `<div class="stage"><div class="stage-icon">◯</div><div class="stage-title">Nothing submitted yet</div></div>`;
+        return;
+      }
+      items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const now = new Date();
+      const todayStr = now.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+      const sevenAgo = new Date(now); sevenAgo.setDate(sevenAgo.getDate() - 7);
+      const sevenAgoStr = sevenAgo.toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+      const groups = { today: [], week: [], older: [] };
+      for (const it of items) {
+        if (it.date >= todayStr) groups.today.push(it);
+        else if (it.date >= sevenAgoStr) groups.week.push(it);
+        else groups.older.push(it);
+      }
+      function renderGroup(label, count, arr) {
+        if (!arr.length) return '';
+        return `<div style="padding:16px 16px 6px;font-size:13px;font-weight:600;color:var(--ink-dim);display:flex;align-items:center;gap:8px">${escapeHtml(label)}<span style="font-size:11px;font-weight:500;background:var(--bg-hover);border-radius:10px;padding:1px 8px">${count}</span></div>` + arr.map(renderAppRow).join('');
+      }
+      function renderAppRow(it) {
+        const appId = `app-${it.n}`;
+        const postingLink = it.url
+          ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener">Open posting</a>` : '';
+        const appKey = `${(it.company || '').toLowerCase()}::${(it.role || '').toLowerCase()}`;
+        const donutState = donutStateByApp.get(appKey);
+        const slug = donutSlugFor(it.company, it.role);
+
+        // Donut action link + stage badge
+        let donutAction, donutStageBadge = '';
+        if (!donutState) {
+          donutAction = `<a href="#" onclick="giveDonut('${escapeHtml((it.company||'').replace(/'/g,"\\'"))}', '${escapeHtml((it.role||'').replace(/'/g,"\\'"))}', '${escapeHtml(it.url||'')}');return false">Give donut</a>`;
+        } else {
+          const labels = { researching: 'Baking 🍩', 'awaiting-pick': 'Pick idea ↗', building: 'Baking 🍩', drafting: 'Drafting ↗', 'awaiting-send': 'Ready to send ↗', sent: 'Sent ✓', failed: 'Failed ↗' };
+          const stageLabels = { researching: 'Researching', 'awaiting-pick': 'Awaiting pick', building: 'Building', drafting: 'Drafting', 'awaiting-send': 'Ready to send', sent: 'Sent', failed: 'Failed' };
+          donutAction = `<a href="#" onclick="openDonutCard('${slug}');return false">${labels[donutState] || 'Open donut ↗'}</a>`;
+          const pillClass = (donutState === 'researching' || donutState === 'building' || donutState === 'drafting') ? 'drafting'
+                          : (donutState === 'awaiting-pick' || donutState === 'awaiting-send') ? 'review'
+                          : (donutState === 'sent') ? 'ready' : '';
+          donutStageBadge = `<span class="status-pill ${pillClass}" style="margin-left:6px;font-size:10px">🍩 ${escapeHtml(stageLabels[donutState] || donutState)}</span>`;
+        }
+        const star = savedStarHTML({
+          source: 'apps', key: appKey,
+          label: `${it.company} — ${it.role}`,
+          meta: { company: it.company, role: it.role, url: it.url, date: it.date, slug },
+        });
+        return `
+        <div class="app-row">
+          <div class="app-num">${star}<span style="font-size:13px;color:var(--ink-low);margin-left:4px">${escapeHtml(it.n)}</span></div>
+          <div class="app-body">
+            <div class="app-co">${escapeHtml(it.company)}</div>
+            <div class="app-title">${escapeHtml(it.role)}</div>
+            <div class="app-meta">${escapeHtml(it.date)} · score ${escapeHtml(it.score)}</div>
+            ${it.summary ? `<div class="app-summary" style="font-size:13px;color:var(--ink-dim);margin:4px 0 6px;line-height:1.4">${escapeHtml(it.summary)}</div>` : ''}
+            <div class="app-links">
+              ${postingLink}
+              <a href="#" onclick="toggleAppDraft('${appId}', '${escapeHtml(it.company.replace(/'/g, "\\'"))}', '${escapeHtml(it.role.replace(/'/g, "\\'"))}');return false">View answers</a>
+              ${donutAction}
+            </div>
+          </div>
+          <div class="app-status">${escapeHtml(it.status)}${donutStageBadge}</div>
+          <div id="${appId}" class="app-draft-detail" style="display:none"></div>
+        </div>`;
+      }
+      list.innerHTML = renderGroup('Today', groups.today.length, groups.today)
+        + renderGroup('Last 7 days', groups.week.length, groups.week)
+        + renderGroup('Older', groups.older.length, groups.older);
+    } catch {
+      document.getElementById('apps-list').innerHTML = `<div class="stage"><div class="stage-icon">!</div><div class="stage-sub">Failed to load apps</div></div>`;
+    }
+  }
+
+  async function toggleAppDraft(id, company, role) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.style.display !== 'none') { el.style.display = 'none'; return; }
+    el.innerHTML = '<div class="app-meta">Loading...</div>';
+    el.style.display = 'block';
+    try {
+      const r = await fetch(`/api/applications/${encodeURIComponent(company)}/${encodeURIComponent(role)}/draft`);
+      const d = await r.json();
+      if (!d.found) { el.innerHTML = '<div class="app-meta" style="opacity:.5">No draft found</div>'; return; }
+      let html = '';
+      if (d.coverLetter) {
+        html += `<details class="draft-section"><summary>Cover letter</summary><div>${escapeHtml(d.coverLetter)}</div></details>`;
+      }
+      if (d.answers.length) {
+        html += d.answers.map(a => {
+          const conf = a.confidence === 'green' ? '🟢' : a.confidence === 'yellow' ? '🟡' : '🔴';
+          return `<div style="margin-bottom:12px"><div class="draft-q">${conf} ${escapeHtml(a.question || '')}</div><div class="draft-a">${escapeHtml(a.answer || '')}</div></div>`;
+        }).join('');
+      }
+      if (!html) html = '<div class="app-meta" style="opacity:.5">No answers in draft</div>';
+      el.innerHTML = html;
+    } catch { el.innerHTML = '<div class="app-meta" style="opacity:.5">Failed to load draft</div>'; }
+  }
+
+  // Track which draft jobs are running so buttons can show spinners
+  const draftingSlugs = new Set();
+
+  function draftSlug(role) {
+    const co = role.company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const ti = role.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    return co + '-' + ti;
+  }
+
+  async function draftRole(role) {
+    const slug = draftSlug(role);
+    if (draftingSlugs.has(slug)) {
+      showToast('Already drafting');
+      return;
+    }
+    draftingSlugs.add(slug);
+    showToast(`Drafting ${role.company}…`);
+    markRoleDrafting(slug, true);
+
+    try {
+      const r = await fetch('/api/draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(role),
+      });
+      if (!r.ok) {
+        showToast('Failed to start draft');
+        draftingSlugs.delete(slug);
+        markRoleDrafting(slug, false);
+        return;
+      }
+      const data = await r.json();
+      pollDraftJob(data.jobId, slug, role);
+    } catch (e) {
+      showToast('Draft failed');
+      draftingSlugs.delete(slug);
+      markRoleDrafting(slug, false);
+    }
+  }
+
+  function markRoleDrafting(slug, drafting) {
+    // Update visible button state on the matching role card if visible
+    const buttons = document.querySelectorAll(`button[data-slug="${slug}"]`);
+    buttons.forEach(btn => {
+      if (drafting) {
+        btn.disabled = true;
+        btn.dataset.origLabel = btn.innerHTML;
+        btn.innerHTML = '<span class="refresh-icon spinning-inline">↻</span><span>Drafting…</span>';
+        btn.classList.add('drafting');
+      } else {
+        btn.disabled = false;
+        if (btn.dataset.origLabel) btn.innerHTML = btn.dataset.origLabel;
+        btn.classList.remove('drafting');
+      }
+    });
+  }
+
+  async function pollDraftJob(jobId, slug, role) {
+    try {
+      const r = await fetch(`/api/job/${jobId}`);
+      if (!r.ok) throw new Error('job lookup failed');
+      const job = await r.json();
+      // 'queued' = waiting in the serial draft queue (another draft running first).
+      // 'running' = actively drafting. Both are in-flight — keep polling.
+      if (job.status === 'running' || job.status === 'queued') {
+        setTimeout(() => pollDraftJob(jobId, slug, role), 1500);
+        return;
+      }
+      // done or failed
+      draftingSlugs.delete(slug);
+      markRoleDrafting(slug, false);
+      if (job.status === 'done') {
+        showToast(`✓ ${role.company} drafted`);
+        // Refresh queue + sidebar count
+        fetch('/api/queue').then(r => r.json()).then(d => {
+          queueData = d;
+          const rc = document.getElementById('rail-count-queue');
+          if (rc) rc.textContent = (d.items || []).length;
+          if (currentTab === 'queue') loadQueue();
+        }).catch(() => {});
+      } else {
+        showToast(`✗ ${role.company} failed — check Telegram`);
+      }
+    } catch (e) {
+      // retry
+      setTimeout(() => pollDraftJob(jobId, slug, role), 3000);
+    }
+  }
+
+  // Resume any in-flight drafts on page load
+  fetch('/api/draft/active').then(r => r.json()).then(d => {
+    for (const [slug, info] of Object.entries(d.active || {})) {
+      draftingSlugs.add(slug);
+      // Mark cards once they render
+      setTimeout(() => markRoleDrafting(slug, true), 200);
+      pollDraftJob(info.jobId, slug, { company: '?', title: '?' });
+    }
+  }).catch(() => {});
+
+  // mobile filter chips
+  document.getElementById('triage-filter').addEventListener('click', e => {
+    if (!e.target.classList.contains('chip')) return;
+    if (e.target.dataset.dateFilter) return; // date chip handled separately
+    document.querySelectorAll('#triage-filter .chip').forEach(b => {
+      if (b.dataset.dateFilter) return; // don't touch date chip's active state
+      b.classList.remove('active');
+    });
+    e.target.classList.add('active');
+    setFilter(e.target.dataset.filter);
+  });
+
+  // desktop rail filter buttons
+  const railFilters = document.getElementById('rail-filters');
+  if (railFilters) {
+    railFilters.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#rail-filters button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      // also sync mobile
+      document.querySelectorAll('#triage-filter .chip').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === btn.dataset.filter);
+      });
+      setFilter(btn.dataset.filter);
+    });
+  }
+
+  function setFilter(f) {
+    currentFilter = f;
+    if (triageData) renderTriage(triageData);
+  }
+
+  function setDateFilter(f) {
+    currentDateFilter = f;
+    document.querySelectorAll('#rail-date-filters button').forEach(b => {
+      b.classList.toggle('active', b.dataset.dateFilter === f);
+    });
+    const chip = document.getElementById('chip-date-today');
+    if (chip) chip.classList.toggle('active', f === 'today');
+    if (triageData) renderTriage(triageData);
+  }
+
+  const railDateFilters = document.getElementById('rail-date-filters');
+  if (railDateFilters) {
+    railDateFilters.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      setDateFilter(btn.dataset.dateFilter);
+    });
+  }
+
+  const chipDateToday = document.getElementById('chip-date-today');
+  if (chipDateToday) {
+    chipDateToday.addEventListener('click', () => {
+      setDateFilter(currentDateFilter === 'today' ? 'all' : 'today');
+    });
+  }
+
+  async function refreshAll() {
+    // Visual feedback on both refresh buttons
+    const buttons = document.querySelectorAll('.btn-refresh');
+    buttons.forEach(b => b.classList.add('spinning'));
+    showToast('Refreshing…');
+    try {
+      // Reload current view
+      if (currentTab === 'triage') await loadTriage();
+      else if (currentTab === 'queue') await loadQueue();
+      else if (currentTab === 'apps') await loadApps();
+      // Always also refresh sidebar counts (load other endpoints in background)
+      if (currentTab !== 'queue') fetch('/api/queue').then(r => r.json()).then(d => {
+        queueData = d;
+        const rc = document.getElementById('rail-count-queue');
+        if (rc) rc.textContent = (d.items || []).length;
+      }).catch(() => {});
+      if (currentTab !== 'apps') fetch('/api/applications').then(r => r.json()).then(d => {
+        appsData = d;
+        const rc = document.getElementById('rail-count-apps');
+        if (rc) rc.textContent = (d.items || []).length;
+      }).catch(() => {});
+      showToast('Updated');
+    } catch (e) {
+      showToast('Refresh failed');
+    } finally {
+      // Stop spinning after a beat so the user sees motion
+      setTimeout(() => buttons.forEach(b => b.classList.remove('spinning')), 400);
+    }
+  }
+
+  // === Run scan ===
+  let scanPoller = null;
+  let scanStartedAt = 0;
+
+  const STAGE_LABELS = {
+    starting: 'Starting…',
+    scanning: 'Scanning portals…',
+    digesting: 'Filtering digest…',
+    triaging: 'Triaging with Claude…',
+    done: 'Done',
+  };
+
+  function showProgress(show, stage = 'starting') {
+    const strip = document.getElementById('progress-strip');
+    if (!strip) return;
+    strip.classList.toggle('show', show);
+    if (show) {
+      document.getElementById('progress-stage').textContent = STAGE_LABELS[stage] || stage;
+    }
+  }
+
+  function setRunscanDisabled(disabled) {
+    for (const id of ['mast-runscan', 'rail-runscan']) {
+      const b = document.getElementById(id);
+      if (b) b.disabled = disabled;
+    }
+  }
+
+  // === Cron pause toggle ===
+  async function refreshCronStatus() {
+    try {
+      const r = await fetch('/api/cron/status');
+      const d = await r.json();
+      const label = document.getElementById('rail-cron-label');
+      if (!label) return;
+      if (d.paused) {
+        label.textContent = `▶ Resume cron (paused ${d.ageHours}h — stays paused until resumed)`;
+      } else {
+        label.textContent = '⏸ Pause cron';
+      }
+    } catch {}
+  }
+  async function toggleCron() {
+    const r = await fetch('/api/cron/status').then(x => x.json()).catch(() => ({}));
+    if (!r.paused) {
+      const reason = prompt('Pause the daily cron? (Optional: reason for the audit log)');
+      if (reason === null) return; // cancelled
+      await fetch('/api/cron/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason }),
+      });
+      showToast('Cron paused (auto-resumes in 7 days)');
+    } else {
+      if (!confirm('Resume the daily cron?')) return;
+      await fetch('/api/cron/toggle', { method: 'POST' });
+      showToast('Cron resumed');
+    }
+    refreshCronStatus();
+  }
+  // Refresh status on load + every 60s
+  setTimeout(refreshCronStatus, 500);
+  setInterval(refreshCronStatus, 60000);
+
+  async function runScan() {
+    setRunscanDisabled(true);
+    try {
+      const r = await fetch('/api/run-scan', { method: 'POST' });
+      if (r.status === 429) {
+        const data = await r.json();
+        showToast(data.message || 'Too soon');
+        setRunscanDisabled(false);
+        return;
+      }
+      const data = await r.json();
+      if (!data.ok) {
+        showToast('Failed to start scan');
+        setRunscanDisabled(false);
+        return;
+      }
+      scanStartedAt = Date.now();
+      showProgress(true, 'starting');
+      pollScan();
+    } catch (e) {
+      showToast('Run scan failed');
+      setRunscanDisabled(false);
+    }
+  }
+
+  async function pollScan() {
+    if (scanPoller) clearTimeout(scanPoller);
+    try {
+      const r = await fetch('/api/run-scan/status');
+      const s = await r.json();
+      // Update timer
+      const elapsed = Math.floor((Date.now() - scanStartedAt) / 1000);
+      const timerEl = document.getElementById('progress-timer');
+      if (timerEl) timerEl.textContent = `${elapsed}s`;
+
+      if (s.active) {
+        document.getElementById('progress-stage').textContent = STAGE_LABELS[s.stage] || s.stage || '…';
+        scanPoller = setTimeout(pollScan, 1500);
+      } else {
+        // Done (or no run active anymore)
+        if (s.status === 'failed') {
+          document.getElementById('progress-stage').textContent = 'Scan failed — check Telegram';
+          setTimeout(() => showProgress(false), 3000);
+        } else {
+          document.getElementById('progress-stage').textContent = 'Updated';
+          setTimeout(() => showProgress(false), 1200);
+        }
+        setRunscanDisabled(false);
+        // Reload current view
+        await refreshAll();
+      }
+    } catch (e) {
+      // If poll itself fails, retry once
+      scanPoller = setTimeout(pollScan, 3000);
+    }
+  }
+
+  // Resume polling on load if a scan is already running
+  fetch('/api/run-scan/status').then(r => r.json()).then(s => {
+    if (s.active) {
+      scanStartedAt = Date.now() - (s.elapsedMs || 0);
+      showProgress(true, s.stage || 'starting');
+      setRunscanDisabled(true);
+      pollScan();
+    }
+  }).catch(() => {});
+
+  // Warn when navigating away with unsaved edits
+  window.addEventListener('beforeunload', e => {
+    if (pendingEdits.size > 0) {
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    }
+  });
+
+  loadTriage();
+  // Prime sidebar counts in background
+  fetch('/api/queue').then(r => r.json()).then(d => {
+    queueData = d;
+    const rc = document.getElementById('rail-count-queue');
+    if (rc) rc.textContent = (d.items || []).length;
+  }).catch(() => {});
+  fetch('/api/applications').then(r => r.json()).then(d => {
+    appsData = d;
+    const rc = document.getElementById('rail-count-apps');
+    if (rc) rc.textContent = (d.items || []).length;
+  }).catch(() => {});
+
+  // ── Donut UI ──────────────────────────────────────────────────────
+  // Mirrors the Drafts page: top queue panel + list of cards. Reuses
+  // .draft-card / .draft-head / .queue-panel / .status-pill / .btn classes
+  // so visuals match the rest of the app.
+
+  function donutSlugFor(company, role) {
+    const co = (company || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const ro = (role || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+    return `${co}-${ro}`;
+  }
+
+  // Map donut state → user-readable phase label (used in queue panel + cards).
+  function donutPhaseLabel(d) {
+    if (d.activePhase === 'research') return 'Researching team + contacts…';
+    if (d.activePhase === 'ideate')   return 'Re-ideating…';
+    if (d.activePhase === 'build')    return 'Building + deploying…';
+    if (d.activePhase === 'refine')   return 'Refining + redeploying…';
+    if (d.activePhase === 'drafts')   return 'Drafting outreach…';
+    if (d.state === 'researching')    return 'Researching';
+    if (d.state === 'ideating')       return 'Ideating';
+    if (d.state === 'awaiting-pick')  return 'Awaiting your pick';
+    if (d.state === 'building')       return 'Build queued';
+    if (d.state === 'refining')       return 'Refining';
+    if (d.state === 'drafting')       return 'Draft queued';
+    if (d.state === 'awaiting-send')  return 'Ready to send';
+    if (d.state === 'sent')           return 'Sent';
+    if (d.state === 'failed')         return 'Failed';
+    return d.state;
+  }
+
+  // Map donut state → status-pill CSS class (reuses Drafts pill colors).
+  function donutPillClass(d) {
+    if (d.activePhase || d.state === 'researching' || d.state === 'ideating' || d.state === 'building' || d.state === 'refining' || d.state === 'drafting') return 'drafting';
+    if (d.state === 'awaiting-pick' || d.state === 'awaiting-send') return 'review';
+    if (d.state === 'sent') return 'ready';
+    if (d.state === 'failed') return 'failed';
+    return '';
+  }
+
+  // Track which cards are expanded across re-renders (map of slug → bool).
+  const donutExpanded = new Map();
+  // Track which `<details>` sections within a donut card are open, so re-renders
+  // (driven by 5s polling while a phase is active) don't collapse them.
+  // Key: `${slug}::${section}` where section ∈ {pick, team, contacts, artifact, emails, notes, log}
+  const donutSectionOpen = new Map();
+
+  async function loadDonuts() {
+    try {
+      const [r, qr] = await Promise.all([fetch('/api/donuts'), fetch('/api/donut-queue').catch(() => null)]);
+      donutsData = await r.json();
+      const queueData = qr ? await qr.json() : { running: [], queued: [] };
+      const items = donutsData.items || [];
+      const rc = document.getElementById('rail-count-donut');
+      if (rc) rc.textContent = items.length;
+
+      // Update per-app state cache so Submitted view badges refresh
+      donutStateByApp = new Map();
+      for (const d of items) {
+        if (d.company && d.role) {
+          donutStateByApp.set(`${d.company.toLowerCase()}::${d.role.toLowerCase()}`, d.state);
+        }
+      }
+      if (currentTab === 'apps' && appsData) loadApps();
+
+      // Annotate items with queue position so the panel can show "queued"
+      const queuedSlugs = new Set(queueData.queued.map(q => q.slug));
+      for (const it of items) {
+        if (queuedSlugs.has(it.slug) && !it.activePhase) it.queuedNext = true;
+      }
+      renderDonutQueuePanel(items, queueData);
+      updateColMeta();
+
+      const list = document.getElementById('donut-list');
+      if (!items.length) {
+        list.innerHTML = `
+          <div class="stage">
+            <div class="stage-icon">🍩</div>
+            <div class="stage-title">No donuts yet</div>
+            <div class="stage-sub">Click "Give donut" on any Submitted row to start one</div>
+          </div>`;
+        donutCardHashes.clear();
+        return;
+      }
+      // Clear stage-empty placeholder if it was there
+      if (list.querySelector('.stage')) list.innerHTML = '';
+
+      // Surgical reconciliation — preserve any <details> open state and the
+      // log <pre> in place. We only touch a card's body if its content hash
+      // actually changed; we always touch the header (cheap, no <details>).
+      reconcileDonutCards(list, items);
+    } catch (e) {
+      console.error('loadDonuts failed:', e);
+      document.getElementById('donut-list').innerHTML = `<div class="stage"><div class="stage-icon">!</div><div class="stage-sub">Failed to load donuts</div></div>`;
+    }
+  }
+
+  // Top "Donut Queue" panel — same shape as Draft Queue / Submit Queue.
+  // Three buckets: baking now, queued (waiting for the serial worker), awaiting-user.
+  function renderDonutQueuePanel(items, queueData) {
+    const panel = document.getElementById('donut-queue-panel');
+    if (!panel) return;
+    const baking   = items.filter(d => d.activePhase);
+    const queued   = items.filter(d => d.queuedNext && !d.activePhase);
+    const awaiting = items.filter(d => !d.activePhase && !d.queuedNext && (d.state === 'awaiting-pick' || d.state === 'awaiting-send'));
+    if (!baking.length && !queued.length && !awaiting.length) {
+      panel.innerHTML = `<div class="queue-panel"><div class="queue-section-label">Donut Queue</div><div class="queue-panel-empty">Queue is empty</div></div>`;
+      return;
+    }
+    const renderRow = (d, statusLabel, statusClass) => {
+      const co = d.company || (d.title && d.title !== d.slug ? d.title.split(/\s+[—-]\s+/)[0] : d.slug);
+      const ti = d.role || (d.title && d.title !== d.slug ? (d.title.split(/\s+[—-]\s+/)[1] || '') : '');
+      return `
+        <div class="queue-row">
+          <div class="queue-row-label">
+            <span class="co">${escapeHtml(co)}</span>
+            <span class="ti">${escapeHtml(ti)}</span>
+          </div>
+          <div class="queue-row-status ${statusClass}">${escapeHtml(statusLabel)}</div>
+          <div class="queue-row-actions">
+            <button onclick="openDonutCard('${escapeHtml(d.slug)}')">Open</button>
+          </div>
+        </div>`;
+    };
+    const summary = [
+      baking.length ? `${baking.length} baking` : null,
+      queued.length ? `${queued.length} queued` : null,
+      awaiting.length ? `${awaiting.length} on you` : null,
+    ].filter(Boolean).join(' · ');
+    panel.innerHTML = `
+      <div class="queue-panel">
+        <div class="queue-section-label">Donut Queue · ${escapeHtml(summary)}</div>
+        ${baking.map(d => renderRow(d, donutPhaseLabel(d), 'submitting')).join('')}
+        ${queued.map(d => renderRow(d, 'Queued', 'queued')).join('')}
+        ${awaiting.map(d => renderRow(d, donutPhaseLabel(d), 'waiting-user')).join('')}
+      </div>`;
+  }
+
+  // Per-card content hash — only re-render the body when this changes.
+  // Header (status pill, action buttons) is always cheap to re-render.
+  // Critically: log content is NOT included in the hash, so the auto-tail
+  // updates the inline <pre> without ever re-rendering the body.
+  const donutCardHashes = new Map(); // slug → hash string
+
+  function donutBodyHash(d) {
+    return JSON.stringify({
+      notes: d.notes ? d.notes.length : 0,           // length proxy — cheap and stable
+      notesHasIdeas: /## Ideas\b/i.test(d.notes || ''),
+      notesHasArtifact: /## Artifact/i.test(d.notes || ''),
+      decision: !!d.decision,
+      hm: d.emails?.hm ? d.emails.hm.length : 0,
+      rec: d.emails?.recruiter ? d.emails.recruiter.length : 0,
+      halt: !!d.emails?.halt,
+      sent: !!d.sentLog,
+      // Body needs a re-render whenever the section attribute defaults change,
+      // which happens when state crosses key boundaries.
+      state: d.state,
+    });
+  }
+
+  // Reconcile a list of cards in the DOM against the items returned by /api/donuts.
+  // Strategy: update headers in place every poll; only swap card body innerHTML
+  // when donutBodyHash() differs from the last render. Add/remove/reorder cards
+  // by mutating the DOM rather than nuking innerHTML.
+  function reconcileDonutCards(list, items) {
+    const desiredOrder = items.map(d => d.slug);
+    const existingCards = new Map();
+    for (const c of [...list.querySelectorAll('.draft-card[data-donut="1"]')]) {
+      existingCards.set(c.dataset.slug, c);
+    }
+
+    // Remove cards that are no longer present
+    for (const [slug, card] of existingCards) {
+      if (!desiredOrder.includes(slug)) {
+        card.remove();
+        donutCardHashes.delete(slug);
+        existingCards.delete(slug);
+      }
+    }
+
+    // Walk desired order, inserting new cards or updating existing ones
+    for (let i = 0; i < items.length; i++) {
+      const d = items[i];
+      let card = existingCards.get(d.slug);
+      if (!card) {
+        // New card — render full HTML, insert at correct position
+        const tmp = document.createElement('div');
+        tmp.innerHTML = renderDonutCard(d, i + 1).trim();
+        card = tmp.firstElementChild;
+        const refNode = list.children[i] || null;
+        list.insertBefore(card, refNode);
+        donutCardHashes.set(d.slug, donutBodyHash(d));
+      } else {
+        // Existing card — update header always, body only if content changed
+        updateDonutHeader(card, d, i + 1);
+        const newHash = donutBodyHash(d);
+        if (donutCardHashes.get(d.slug) !== newHash) {
+          const detail = card.querySelector('.donut-detail');
+          if (detail) detail.innerHTML = renderDonutDetailBody(d);
+          donutCardHashes.set(d.slug, newHash);
+        }
+        // Reorder if needed (cheap — DOM-only move)
+        if (list.children[i] !== card) list.insertBefore(card, list.children[i] || null);
+      }
+    }
+  }
+
+  // Update only the header bits that change frequently (status pill, action buttons).
+  // The <details> sections in the body are NOT touched, so their open state is preserved.
+  function updateDonutHeader(card, d, n) {
+    const idx = String(n).padStart(2, '0');
+    const pillClass = donutPillClass(d);
+    const pillLabel = donutPhaseLabel(d);
+
+    const numEl = card.querySelector('.draft-head-num');
+    if (numEl && numEl.textContent !== `№ ${idx}`) numEl.textContent = `№ ${idx}`;
+
+    const pill = card.querySelector('.draft-head-meta .status-pill');
+    if (pill) {
+      const wantClass = `status-pill ${pillClass}`;
+      if (pill.className !== wantClass) pill.className = wantClass;
+      if (pill.textContent !== pillLabel) pill.textContent = pillLabel;
+    }
+
+    // Sent indicator
+    const sentSpan = card.querySelector('.draft-head-meta .donut-sent');
+    if (d.sent && !sentSpan) {
+      const meta = card.querySelector('.draft-head-meta');
+      const s = document.createElement('span');
+      s.className = 'donut-sent';
+      s.style.color = 'var(--signal)';
+      s.textContent = '✓ sent';
+      meta?.appendChild(s);
+    }
+
+    // Action buttons. Compare the action HTML to avoid replacing on no-op.
+    const actionsEl = card.querySelector('.draft-head-actions');
+    if (actionsEl) {
+      const expanded = donutExpanded.get(d.slug) === true;
+      const actionsHTML = renderDonutActions(d, expanded);
+      if (actionsEl.dataset.actionsHash !== actionsHTML) {
+        actionsEl.innerHTML = actionsHTML;
+        actionsEl.dataset.actionsHash = actionsHTML;
+      }
+    }
+  }
+
+  function renderDonutActions(d, expanded) {
+    const pillLabel = donutPhaseLabel(d);
+    let actions = '';
+    // Refresh research is always available when nothing's running. Useful
+    // when the JD cache was stale/polluted (e.g. Handshake login-wall scrape)
+    // and we want to re-run with fresh data. Goes via the refresh-research
+    // endpoint which also refetches Handshake URLs via the logged-in profile.
+    const refreshBtn = !d.activePhase
+      ? `<button class="btn" onclick="refreshDonutResearch('${escapeHtml(d.slug)}')" title="Re-run research with the latest JD cache. For Handshake URLs, refetches via the logged-in profile first.">🔄 Refresh research</button>`
+      : '';
+    if (d.state === 'failed') {
+      // Detect the most recent failed phase from notes so the retry button
+      // points at the right phase. Fall back to research.
+      const failedPhase = (d.notes || '').match(/## Failure \((\w+)\)/)?.[1] || 'research';
+      actions = `<button class="btn primary" onclick="retryDonut('${escapeHtml(d.slug)}', '${escapeHtml(failedPhase)}')">↻ Retry ${escapeHtml(failedPhase)}</button>
+                 <button class="btn btn-danger" onclick="deleteDonut('${escapeHtml(d.slug)}')">Delete</button>`;
+    } else if (d.state === 'awaiting-pick') {
+      actions = `<button class="btn primary" onclick="toggleDonutCard('${escapeHtml(d.slug)}', true)">Pick idea<span class="arrow">→</span></button>`;
+    } else if (d.state === 'building' && !d.activePhase) {
+      actions = `<button class="btn primary" onclick="buildDonut('${escapeHtml(d.slug)}')">▶ Build</button>`;
+    } else if (d.state === 'drafting' && !d.activePhase && d.hasArtifact) {
+      actions = `<button class="btn primary" onclick="draftDonut('${escapeHtml(d.slug)}')">▶ Draft emails</button>`;
+    } else if (d.state === 'awaiting-send') {
+      actions = `<button class="btn primary" onclick="toggleDonutCard('${escapeHtml(d.slug)}', true)">Review & send<span class="arrow">→</span></button>`;
+    } else if (d.activePhase) {
+      actions = `<span class="status-pill drafting">${escapeHtml(pillLabel)}</span>`;
+    }
+    return `<button class="btn" onclick="toggleDonutCard('${escapeHtml(d.slug)}')">${expanded ? 'Collapse' : 'Expand'}</button>${refreshBtn}${actions}`;
+  }
+
+  // Donut card — same skeleton as a draft-card. Only used for INITIAL render
+  // of a brand-new card; subsequent re-renders go through reconcileDonutCards.
+  function renderDonutCard(d, n) {
+    const idx = String(n).padStart(2, '0');
+    const pillClass = donutPillClass(d);
+    const pillLabel = donutPhaseLabel(d);
+    // Prefer real company/role from .meta.json. Fall back to a clean
+    // placeholder ("Just started" or the title) — never show the slug 3x.
+    const company = d.company || (d.title && d.title !== d.slug ? d.title.split(/\s+[—-]\s+/)[0] : 'Just started');
+    const role    = d.role || (d.title && d.title !== d.slug ? (d.title.split(/\s+[—-]\s+/)[1] || '') : 'Loading job details…');
+    const expanded = donutExpanded.get(d.slug) === true;
+    const actionsHTML = renderDonutActions(d, expanded);
+
+    const donutStar = savedStarHTML({
+      source: 'donut', key: d.slug,
+      label: `${company} — ${role}`.trim(),
+      meta: { company, role, slug: d.slug, url: d.url || '' },
+    });
+    return `
+      <article class="draft-card" data-slug="${escapeHtml(d.slug)}" data-donut="1">
+        <header class="draft-head">
+          <span class="draft-head-num">№ ${idx}</span>
+          <div class="draft-head-info">
+            <div class="draft-head-co">${donutStar} ${escapeHtml(company)}</div>
+            <h2 class="draft-head-title">${escapeHtml(role || d.title || '')}</h2>
+            <div class="draft-head-meta">
+              <span class="status-pill ${pillClass}">${escapeHtml(pillLabel)}</span>
+              <span>${escapeHtml(d.slug)}</span>
+              ${d.sent ? `<span class="donut-sent" style="color:var(--signal)">✓ sent</span>` : ''}
+            </div>
+          </div>
+          <div class="draft-head-actions" data-actions-hash="${escapeHtml(actionsHTML)}">${actionsHTML}</div>
+        </header>
+        <div class="donut-detail" id="donut-detail-${escapeHtml(d.slug)}" style="${expanded ? '' : 'display:none'}">
+          ${renderDonutDetailBody(d)}
+        </div>
+      </article>`;
+  }
+
+  // Detail body — sections rendered as <details> like Drafts' cover-section.
+  function renderDonutDetailBody(d) {
+    const notes = d.notes || '';
+    const team = extractSection(notes, 'Team');
+    const contacts = extractSection(notes, 'Contacts');
+    const ideas = extractIdeas(notes);
+    const recommendation = extractSection(notes, 'Recommendation');
+    const artifact = extractSection(notes, 'Artifact');
+
+    // Helper: remember-open-state attributes for each section
+    const sectAttr = (name, defaultOpen) => {
+      const k = `${d.slug}::${name}`;
+      const remembered = donutSectionOpen.get(k);
+      const isOpen = remembered === undefined ? defaultOpen : remembered;
+      return `data-section="${name}" data-slug="${escapeHtml(d.slug)}" ontoggle="rememberDonutSection(this)" ${isOpen ? 'open' : ''}`;
+    };
+
+    let pickBlock = '';
+    if (d.state === 'awaiting-pick' && ideas.length) {
+      pickBlock = `
+        <details class="draft-section" ${sectAttr('pick', false)}>
+          <summary>Pick an idea (${ideas.length})</summary>
+          <div style="padding:12px 0">
+            ${ideas.map((idea, i) => `
+              <div style="margin:0 0 12px;padding:12px;border:1px solid var(--rule);border-radius:6px">
+                <div style="font-weight:600;margin-bottom:6px">${i+1}. ${escapeHtml(idea.pitch || 'Idea ' + (i+1))}</div>
+                <div style="font-size:13px;color:var(--ink-dim);white-space:pre-wrap;margin-bottom:8px">${escapeHtml(idea.body)}</div>
+                <button class="btn primary" onclick="pickDonut('${escapeHtml(d.slug)}', '${i+1}')">Pick #${i+1}<span class="arrow">→</span></button>
+              </div>`).join('')}
+            ${recommendation ? `<div style="font-size:13px;color:var(--ink-dim);padding:8px 12px;background:var(--paper-2);border-radius:4px;margin-bottom:10px"><strong>Why these:</strong> ${escapeHtml(recommendation.slice(0, 600))}</div>` : ''}
+            <button class="btn" onclick="pickDonut('${escapeHtml(d.slug)}', 'regen')">Regenerate ideas</button>
+          </div>
+        </details>`;
+    }
+
+    // Detect a phase-failure marker in notes (worker writes `## Failure (phase)`
+    // when it hard-fails). Surface this as a prominent banner with retry buttons.
+    const failureMatch = notes.match(/## Failure \((\w+)\)\n\n_([^_]+)_ — ([\s\S]*?)(?=\n##\s|$)/);
+    let failureBanner = '';
+    if (failureMatch) {
+      const [, failedPhase, failedAt, reason] = failureMatch;
+      failureBanner = `
+        <div class="submit-attempt submit-attempt-fail" style="margin-bottom:14px">
+          <div style="font-weight:600;margin-bottom:4px">❌ ${escapeHtml(failedPhase)} phase failed</div>
+          <div style="font-size:12px;color:var(--ink-dim);margin-bottom:8px">at ${escapeHtml(failedAt)}</div>
+          <div style="font-size:13px;white-space:pre-wrap;margin-bottom:10px">${escapeHtml(reason.trim().slice(0, 600))}</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn primary" onclick="retryDonut('${escapeHtml(d.slug)}', '${escapeHtml(failedPhase)}')">↻ Retry ${escapeHtml(failedPhase)}</button>
+            <button class="btn" onclick="loadDonutLog('${escapeHtml(d.slug)}', '${escapeHtml(failedPhase)}')">View log</button>
+            <button class="btn btn-danger" onclick="deleteDonut('${escapeHtml(d.slug)}')">Delete donut</button>
+          </div>
+        </div>`;
+    }
+
+    // All sections collapsed by default — user expands what they want to read.
+    const teamBlock = team ? `
+      <details class="draft-section" ${sectAttr('team', false)}>
+        <summary>Team</summary>
+        <div style="padding:10px 0;font-size:13px;white-space:pre-wrap">${escapeHtml(team.slice(0, 1200))}</div>
+      </details>` : '';
+
+    const contactsBlock = contacts ? `
+      <details class="draft-section" ${sectAttr('contacts', false)}>
+        <summary>Contacts</summary>
+        <div style="padding:10px 0;font-size:13px;white-space:pre-wrap">${escapeHtml(contacts.slice(0, 1500))}</div>
+      </details>` : '';
+
+    const artifactBlock = artifact ? `
+      <details class="draft-section" ${sectAttr('artifact', false)}>
+        <summary>Artifact 🍩</summary>
+        <div style="padding:10px 0;font-size:13px;white-space:pre-wrap">${escapeHtml(artifact.slice(0, 1200))}</div>
+        <div style="padding:10px 0;border-top:1px solid var(--rule);margin-top:8px">
+          <button class="btn primary" onclick="refineDonut('${escapeHtml(d.slug)}')" ${d.activePhase ? 'disabled' : ''}>🔧 Refine donut</button>
+          <span style="font-size:12px;color:var(--ink-dim);margin-left:8px">Targeted edits — keeps the URL, redeploys + re-screenshots in place.</span>
+        </div>
+      </details>` : '';
+
+    // Build emails section. HALT.md is informational — it sits ABOVE any
+    // valid emails (so the user sees why one was skipped) without blocking
+    // sends on the email that did get produced.
+    let emailsBlock = '';
+    const haltBanner = d.emails?.halt
+      ? `<div class="submit-attempt submit-attempt-fail" style="margin-bottom:12px">🚫 ${escapeHtml(d.emails.halt.slice(0, 600))}</div>`
+      : '';
+    if (d.emails?.hm || d.emails?.recruiter) {
+      emailsBlock = `
+        <details class="draft-section" ${sectAttr('emails', false)}>
+          <summary>Drafted emails</summary>
+          <div style="padding:10px 0">
+            ${haltBanner}
+            ${d.emails.recruiter ? renderEmailDraft(d.slug, 'recruiter', d.emails.recruiter, d.sentLog, d.emails.recruiterMeta, d.emails.recruiterLinkedIn) : ''}
+            ${d.emails.hm ? renderEmailDraft(d.slug, 'hm', d.emails.hm, d.sentLog, d.emails.hmMeta, d.emails.hmLinkedIn) : ''}
+          </div>
+        </details>`;
+    } else if (haltBanner) {
+      // No emails produced at all — the halt is the only thing to show.
+      emailsBlock = haltBanner;
+    }
+
+    const fullNotesBlock = notes ? `
+      <details class="draft-section" ${sectAttr('notes', false)}>
+        <summary>Full notes.md (${notes.length.toLocaleString()} chars)</summary>
+        <pre style="white-space:pre-wrap;font-size:12px;background:var(--paper-2);padding:12px;border-radius:4px;max-height:500px;overflow:auto;margin:10px 0 0">${escapeHtml(notes)}</pre>
+      </details>` : '';
+
+    // Live log viewer — collapsed by default; user expands to watch.
+    const logBlock = `
+      <details class="draft-section" ${sectAttr('log', false)}>
+        <summary>Claude live log${d.activePhase ? ` — ${d.activePhase} (running)` : ''}</summary>
+        <div style="padding:10px 0">
+          <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+            <button class="btn" onclick="loadDonutLog('${escapeHtml(d.slug)}', 'research')">Research log</button>
+            <button class="btn" onclick="loadDonutLog('${escapeHtml(d.slug)}', 'ideate')">Ideate log</button>
+            <button class="btn" onclick="loadDonutLog('${escapeHtml(d.slug)}', 'build')">Build log</button>
+            <button class="btn" onclick="loadDonutLog('${escapeHtml(d.slug)}', 'refine')">Refine log</button>
+            <button class="btn" onclick="loadDonutLog('${escapeHtml(d.slug)}', 'drafts')">Drafts log</button>
+          </div>
+          <pre id="donut-log-${escapeHtml(d.slug)}" style="white-space:pre-wrap;font-size:11px;background:#0a0a0a;color:#9bdc8c;font-family:Monaco,Menlo,monospace;padding:12px;border-radius:4px;max-height:400px;overflow:auto;margin:0">Click a button above to load the log.</pre>
+        </div>
+      </details>`;
+
+    const sentBlock = d.sentLog ? `
+      <div class="submit-attempt submit-attempt-ok">✅ ${escapeHtml(d.sentLog.trim().slice(0, 400))}</div>` : '';
+
+    // Chat thread — collapsed by default. User asks questions about the
+    // donut (build, decisions, code) and gets answers without spawning a
+    // worker phase. Thread persists in donuts/<slug>/chat.jsonl.
+    const chatBlock = `
+      <details class="draft-section" ${sectAttr('chat', false)}>
+        <summary>Ask a question about this donut</summary>
+        <div style="padding:10px 0" id="donut-chat-${escapeHtml(d.slug)}">
+          <div class="donut-chat-thread" style="display:flex;flex-direction:column;gap:8px;max-height:400px;overflow:auto;margin-bottom:10px"></div>
+          <textarea class="donut-chat-input" rows="2" placeholder="Ask anything: why this stack, what does the function do, explain X…" style="width:100%;padding:8px;border:1px solid var(--rule);border-radius:4px;font-family:inherit;font-size:13px"></textarea>
+          <div style="margin-top:6px;display:flex;gap:6px;align-items:center">
+            <button class="btn primary donut-chat-send" onclick="askDonut('${escapeHtml(d.slug)}')">Ask<span class="arrow">→</span></button>
+            <button class="btn" onclick="clearDonutChat('${escapeHtml(d.slug)}')">Clear thread</button>
+            <span class="donut-chat-status" style="font-size:12px;color:var(--ink-dim)"></span>
+          </div>
+        </div>
+      </details>`;
+
+    return `${failureBanner}${pickBlock}${teamBlock}${contactsBlock}${artifactBlock}${emailsBlock}${sentBlock}${fullNotesBlock}${chatBlock}${logBlock}`;
+  }
+
+  // Retry a phase — clears the failure marker from notes and re-runs the phase.
+  async function retryDonut(slug, phase) {
+    if (!confirm(`Retry ${phase} for ${slug}?\n\nThis clears the failure marker from notes.md and re-runs the phase.`)) return;
+    try {
+      // Clear the failure section first via a tiny endpoint (added on server)
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/retry/${phase}`, { method: 'POST' });
+      const j = await r.json();
+      if (!r.ok) { showToast('Retry failed: ' + (j.error || r.status)); return; }
+      showToast(`Retrying ${phase}…`);
+      loadDonuts();
+    } catch (e) { showToast('Retry failed: ' + e.message); }
+  }
+
+  // Delete an entire donut folder (UI-side undo for a botched run).
+  async function deleteDonut(slug) {
+    if (!confirm(`Delete donut ${slug}?\n\nThis removes the entire donuts/${slug}/ folder including any deployed artifact links.`)) return;
+    try {
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}`, { method: 'DELETE' });
+      const j = await r.json();
+      if (!r.ok) { showToast('Delete failed: ' + (j.error || r.status)); return; }
+      showToast('Donut deleted');
+      loadDonuts();
+    } catch (e) { showToast('Delete failed: ' + e.message); }
+  }
+
+  // ontoggle handler — persist <details> open/closed across re-renders
+  function rememberDonutSection(detailsEl) {
+    const slug = detailsEl.dataset.slug;
+    const section = detailsEl.dataset.section;
+    if (!slug || !section) return;
+    donutSectionOpen.set(`${slug}::${section}`, detailsEl.open);
+  }
+
+  // Fetch + render a phase log (last 200 lines) into the inline pre.
+  // Tracks which phase is loaded so the auto-poll knows what to refresh.
+  const donutLogLoaded = new Map(); // slug → phase
+  async function loadDonutLog(slug, phase) {
+    const pre = document.getElementById(`donut-log-${slug}`);
+    if (!pre) return;
+    donutLogLoaded.set(slug, phase);
+    pre.dataset.phase = phase;
+    if (!pre.textContent || pre.textContent.startsWith('Click a button')) {
+      pre.textContent = `Loading ${phase} log…`;
+    }
+    try {
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/log/${phase}?tail=200`);
+      const j = await r.json();
+      if (!j.exists) { pre.textContent = `(no ${phase} log yet — phase hasn't run)`; return; }
+      const next = (j.lines || []).join('\n');
+      // Only update if content actually changed (avoid scroll jump on no-op).
+      if (pre.textContent !== next) {
+        const nearBottom = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 20;
+        pre.textContent = next;
+        if (nearBottom) pre.scrollTop = pre.scrollHeight;
+      }
+    } catch (e) {
+      pre.textContent = `Failed to load log: ${e.message}`;
+    }
+  }
+
+  // Auto-tail any open log on the donut tab every 3s — independent of card re-render.
+  setInterval(() => {
+    if (currentTab !== 'donut') return;
+    for (const [slug, phase] of donutLogLoaded.entries()) {
+      const pre = document.getElementById(`donut-log-${slug}`);
+      if (!pre) continue;
+      const details = pre.closest('details');
+      if (!details || !details.open) continue;
+      loadDonutLog(slug, phase);
+    }
+  }, 3000);
+
+  // Parse the strict Subject:/To:/From:/Reply-To:/blank/body format the worker writes.
+  function parseEmailDraft(raw) {
+    if (!raw) return { subject: '', to: '', from: '', replyTo: '', body: '' };
+    const sepIdx = raw.indexOf('\n\n');
+    const headerBlock = sepIdx >= 0 ? raw.slice(0, sepIdx) : raw;
+    const body = sepIdx >= 0 ? raw.slice(sepIdx + 2).trim() : '';
+    const h = {};
+    for (const line of headerBlock.split('\n')) {
+      const m = line.match(/^([A-Za-z-]+):\s*(.*)$/);
+      if (m) h[m[1].toLowerCase()] = m[2];
+    }
+    return { subject: h.subject || '', to: h.to || '', from: h.from || '', replyTo: h['reply-to'] || '', body };
+  }
+
+  function renderEmailDraft(slug, which, raw, sentLog, meta, linkedinDm) {
+    const parsed = parseEmailDraft(raw);
+    const sent = sentLog && sentLog.includes(`— ${which} →`);
+    const label = which === 'hm' ? 'Hiring Manager' : 'Recruiter';
+    return `
+      <div style="border:1px solid var(--rule);border-radius:6px;padding:12px;margin-bottom:14px" data-email="${which}" data-slug="${escapeHtml(slug)}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div style="font-weight:600">${label}</div>
+          ${sent
+            ? `<span class="status-pill ready">✓ Sent</span>`
+            : `<div style="display:flex;gap:6px;flex-wrap:wrap">
+                 <button class="btn" onclick="toggleEmailEdit('${escapeHtml(slug)}', '${which}')">Edit</button>
+                 <button class="btn" onclick="sendDonutEmailTest('${escapeHtml(slug)}', '${which}')">Send test to me</button>
+                 <button class="btn" onclick="markDonutSent('${escapeHtml(slug)}', '${which}')" title="Already sent it elsewhere (Gmail, Instantly, LinkedIn)? Log it here so followup cadence kicks in.">Mark as sent</button>
+                 <button class="btn primary" onclick="sendDonutEmail('${escapeHtml(slug)}', '${which}')">Send for real<span class="arrow">→</span></button>
+               </div>`}
+        </div>
+
+        ${meta ? `<div style="background:var(--paper-2);padding:8px 10px;border-radius:4px;margin-bottom:10px;font-size:12px;color:var(--ink-dim);white-space:pre-wrap">${escapeHtml(meta)}</div>` : ''}
+
+        <div class="email-view">
+          <div style="font-size:12px;color:var(--ink-dim);margin-bottom:4px"><strong>To:</strong> ${escapeHtml(parsed.to || '(empty)')}</div>
+          <div style="font-size:12px;color:var(--ink-dim);margin-bottom:8px"><strong>Subject:</strong> ${escapeHtml(parsed.subject || '(empty)')}</div>
+          <pre style="white-space:pre-wrap;font-size:13px;background:var(--paper-2);padding:10px;border-radius:4px;margin:0;max-height:340px;overflow:auto">${escapeHtml(parsed.body)}</pre>
+        </div>
+
+        <div class="email-edit" style="display:none">
+          <label style="display:block;font-size:12px;color:var(--ink-dim);margin-bottom:2px">To</label>
+          <input class="edit-to" type="text" value="${escapeHtml(parsed.to)}" style="width:100%;padding:6px;border:1px solid var(--rule);border-radius:4px;margin-bottom:8px;font-family:inherit"/>
+          <label style="display:block;font-size:12px;color:var(--ink-dim);margin-bottom:2px">Subject</label>
+          <input class="edit-subject" type="text" value="${escapeHtml(parsed.subject)}" style="width:100%;padding:6px;border:1px solid var(--rule);border-radius:4px;margin-bottom:8px;font-family:inherit"/>
+          <label style="display:block;font-size:12px;color:var(--ink-dim);margin-bottom:2px">Body</label>
+          <textarea class="edit-body" rows="12" style="width:100%;padding:8px;border:1px solid var(--rule);border-radius:4px;font-family:inherit;font-size:13px">${escapeHtml(parsed.body)}</textarea>
+          <div style="margin-top:8px;display:flex;gap:6px">
+            <button class="btn primary" onclick="saveEmailEdit('${escapeHtml(slug)}', '${which}')">Save</button>
+            <button class="btn" onclick="toggleEmailEdit('${escapeHtml(slug)}', '${which}')">Cancel</button>
+          </div>
+        </div>
+
+        ${linkedinDm ? `
+          <details style="margin-top:10px" data-section="linkedin-${which}">
+            <summary style="cursor:pointer;font-size:12px;color:var(--ink-dim)">LinkedIn DM variant (${linkedinDm.length} chars)</summary>
+            <pre style="white-space:pre-wrap;font-size:13px;background:var(--paper-2);padding:10px;border-radius:4px;margin:8px 0 0;max-height:200px;overflow:auto">${escapeHtml(linkedinDm)}</pre>
+          </details>` : ''}
+      </div>`;
+  }
+
+  function toggleEmailEdit(slug, which) {
+    const card = document.querySelector(`[data-email="${which}"][data-slug="${slug}"]`);
+    if (!card) return;
+    const view = card.querySelector('.email-view');
+    const edit = card.querySelector('.email-edit');
+    const editing = edit.style.display !== 'none';
+    view.style.display = editing ? '' : 'none';
+    edit.style.display = editing ? 'none' : '';
+  }
+
+  async function saveEmailEdit(slug, which) {
+    const card = document.querySelector(`[data-email="${which}"][data-slug="${slug}"]`);
+    if (!card) return;
+    const subject = card.querySelector('.edit-subject').value;
+    const to = card.querySelector('.edit-to').value;
+    const body = card.querySelector('.edit-body').value;
+    try {
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/draft`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ which, subject, to, body }),
+      });
+      const j = await r.json();
+      if (!r.ok) { showToast('Save failed: ' + (j.error || r.status)); return; }
+      showToast('Saved');
+      loadDonuts();
+    } catch (e) { showToast('Save failed: ' + e.message); }
+  }
+
+  async function markDonutSent(slug, which) {
+    const channel = prompt(
+      'How did you send this?\n\n' +
+      ' • gmail (manual Gmail send)\n' +
+      ' • instantly (Instantly.ai)\n' +
+      ' • linkedin (LinkedIn DM)\n' +
+      ' • twitter (Twitter/X DM)\n' +
+      ' • other\n\n' +
+      'Channel:'
+    );
+    if (channel === null) return; // cancelled
+    if (!channel.trim()) { showToast('Need a channel'); return; }
+    try {
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/mark-sent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ which, channel: channel.trim() }),
+      });
+      const j = await r.json();
+      if (!r.ok) { showToast('Failed: ' + (j.error || r.status)); return; }
+      showToast(`Marked ${which} as sent via ${j.channel} ✓`);
+      loadDonuts();
+    } catch (e) { showToast('Failed: ' + e.message); }
+  }
+
+  async function sendDonutEmailTest(slug, which) {
+    if (!confirm(`Send a TEST copy of the ${which} email to your own inbox? Useful for previewing.`)) return;
+    try {
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/send`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ which, testTo: 'self' }),
+      });
+      const j = await r.json();
+      if (!r.ok) { showToast('Test failed: ' + (j.error || r.status)); return; }
+      showToast(`Test sent to your inbox — won't be logged as a real send`);
+    } catch (e) { showToast('Test failed: ' + e.message); }
+  }
+
+  function toggleDonutCard(slug, forceOpen) {
+    const detail = document.getElementById(`donut-detail-${slug}`);
+    if (!detail) return;
+    const isOpen = detail.style.display !== 'none';
+    const next = forceOpen ? true : !isOpen;
+    detail.style.display = next ? '' : 'none';
+    donutExpanded.set(slug, next);
+    // Update the Expand/Collapse button label
+    const card = detail.closest('.draft-card');
+    const btn = card?.querySelector('.draft-head-actions .btn');
+    if (btn && (btn.textContent === 'Expand' || btn.textContent === 'Collapse')) {
+      btn.textContent = next ? 'Collapse' : 'Expand';
+    }
+    if (next) detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function openDonutCard(slug) {
+    showTab('donut');
+    setTimeout(() => {
+      const card = document.querySelector(`.draft-card[data-donut="1"][data-slug="${slug}"]`);
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toggleDonutCard(slug, true);
+      card.style.outline = '2px solid var(--signal)';
+      setTimeout(() => { card.style.outline = ''; }, 1500);
+    }, 300);
+  }
+
+  // ── Spawn / actions ──────────────────────────────────────────────
+  async function giveDonut(company, role, url) {
+    if (!confirm(`Start donut research for ${company} — ${role}?\n\nThis spawns Claude Code on the VM to research the team, find contacts, and propose ideas.`)) return;
+    try {
+      const body = { company, role };
+      if (url) body.url = url;
+      const r = await fetch('/api/donut/research', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json();
+      if (!r.ok) { showToast('Failed: ' + (j.error || r.status)); return; }
+      showToast(`Researching donut for ${company}…`);
+      showTab('donut');
+      setTimeout(() => { loadDonuts(); openDonutCard(j.slug); }, 400);
+    } catch (e) { showToast('Failed: ' + e.message); }
+  }
+
+  async function pickDonut(slug, pick) {
+    try {
+      // For "regen", optionally collect a constraint note from the user.
+      let userNotes = null;
+      if (pick === 'regen') {
+        userNotes = prompt('Optional — add a constraint or hint for the next research pass (e.g. "no notebook, must be a model demo", or "skip the live crawler — pre-run once and ship static JSON")\n\nLeave blank to just re-run with no extra hint:');
+        if (userNotes === null) return; // user cancelled
+      }
+      const body = (pick === 'regen' && userNotes && userNotes.trim()) ? { pick, notes: userNotes.trim() } : { pick };
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/decide`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json();
+      if (!r.ok) { showToast('Failed: ' + (j.error || r.status)); return; }
+      if (pick === 'regen') {
+        showToast('Re-running research…');
+        loadDonuts();
+        return;
+      }
+      // Numeric pick — server has saved decision.md, now kick off build
+      showToast(`Picked #${pick} — kicking off build`);
+      await fetch(`/api/donut/${encodeURIComponent(slug)}/build`, { method: 'POST' });
+      loadDonuts();
+    } catch (e) { showToast('Failed: ' + e.message); }
+  }
+
+  // ── Donut chat ──────────────────────────────────────────────────
+  // Renders a thread inside a card's chat section + handles ask/clear.
+  // The chat is independent of the card-body hash (re-renders won't
+  // wipe it; we always pull from /api/donut/:slug/chat). We don't put
+  // the thread into the card body's render-hash because users want
+  // typed text to persist across polls.
+
+  async function loadDonutChat(slug) {
+    const container = document.getElementById(`donut-chat-${slug}`);
+    if (!container) return;
+    const thread = container.querySelector('.donut-chat-thread');
+    try {
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/chat`);
+      const j = await r.json();
+      const turns = j.turns || [];
+      thread.innerHTML = turns.length
+        ? turns.map(t => renderChatTurn(t)).join('')
+        : `<div style="font-size:12px;color:var(--ink-dim);font-style:italic">No questions yet. Ask anything below.</div>`;
+      thread.scrollTop = thread.scrollHeight;
+    } catch {}
+  }
+
+  function renderChatTurn(t) {
+    const isUser = t.role === 'user';
+    const label = isUser ? 'You' : 'Claude';
+    const bg = isUser ? 'var(--bg-hover)' : 'var(--paper-2)';
+    return `
+      <div style="padding:8px 10px;background:${bg};border-radius:6px;font-size:13px">
+        <div style="font-size:11px;font-weight:600;color:var(--ink-dim);margin-bottom:4px">${label}</div>
+        <div style="white-space:pre-wrap">${escapeHtml(t.content)}</div>
+      </div>`;
+  }
+
+  async function askDonut(slug) {
+    const container = document.getElementById(`donut-chat-${slug}`);
+    if (!container) return;
+    const input = container.querySelector('.donut-chat-input');
+    const sendBtn = container.querySelector('.donut-chat-send');
+    const status = container.querySelector('.donut-chat-status');
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+    input.disabled = true;
+    sendBtn.disabled = true;
+    status.textContent = 'Thinking… (10-30s)';
+
+    // Optimistic: show the user turn immediately
+    const thread = container.querySelector('.donut-chat-thread');
+    if (thread.querySelector('div[style*="font-style:italic"]')) thread.innerHTML = '';
+    thread.insertAdjacentHTML('beforeend', renderChatTurn({ role: 'user', content: q }));
+    thread.scrollTop = thread.scrollHeight;
+
+    try {
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/ask`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q }),
+      });
+      const j = await r.json();
+      if (!r.ok) {
+        status.textContent = 'Ask failed: ' + (j.error || r.status);
+        return;
+      }
+      thread.insertAdjacentHTML('beforeend', renderChatTurn(j.assistantTurn));
+      thread.scrollTop = thread.scrollHeight;
+      status.textContent = '';
+    } catch (e) {
+      status.textContent = 'Ask failed: ' + e.message;
+    } finally {
+      input.disabled = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  async function clearDonutChat(slug) {
+    if (!confirm('Clear the chat thread for this donut? This deletes the conversation history.')) return;
+    try {
+      await fetch(`/api/donut/${encodeURIComponent(slug)}/chat`, { method: 'DELETE' });
+      loadDonutChat(slug);
+      showToast('Chat cleared');
+    } catch (e) { showToast('Clear failed: ' + e.message); }
+  }
+
+  // When a chat <details> opens, lazy-load the thread (one fetch per
+  // expand). Re-renders of the card don't blow it away.
+  document.addEventListener('toggle', (e) => {
+    if (!(e.target instanceof HTMLDetailsElement)) return;
+    if (e.target.dataset.section !== 'chat') return;
+    if (!e.target.open) return;
+    const slug = e.target.dataset.slug;
+    if (slug) loadDonutChat(slug);
+  }, true);
+
+  async function refreshDonutResearch(slug) {
+    if (!confirm(
+      'Re-run research for this donut?\n\n' +
+      '• Refetches the JD if it\'s a Handshake URL (uses your logged-in profile, ~20s)\n' +
+      '• Then runs the research phase fresh against the latest cache\n\n' +
+      'This overwrites the existing notes.md with new research.'
+    )) return;
+    try {
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/refresh-research`, { method: 'POST' });
+      const j = await r.json();
+      if (!r.ok) { showToast('Refresh failed: ' + (j.error || r.status)); return; }
+      const msg = j.refetchedHandshake ? 'Handshake JD refetched, researching… 🔎' : 'Researching… 🔎';
+      showToast(msg);
+      loadDonuts();
+    } catch (e) { showToast('Refresh failed: ' + e.message); }
+  }
+
+  async function refineDonut(slug) {
+    const hint = prompt(
+      'What should change about the deployed donut?\n\n' +
+      'Be specific. Examples:\n' +
+      ' • "Add a hero section that explains the idea in plain English for someone who\'s never heard of it. Add a \'Why I built this\' note at the bottom mentioning the role I\'m applying for."\n' +
+      ' • "Make the chart bigger and add a brand colored highlight on the crossover point."\n' +
+      ' • "The headline copy is too jargon-heavy — rewrite it for a non-technical hiring manager."\n\n' +
+      'Your hint:'
+    );
+    if (hint === null) return; // cancelled
+    if (!hint.trim()) { showToast('Refine needs a hint'); return; }
+    try {
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/refine`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hint: hint.trim() }),
+      });
+      const j = await r.json();
+      if (!r.ok) { showToast('Refine failed: ' + (j.error || r.status)); return; }
+      showToast('Refining donut 🔧 — re-edit + redeploy + re-screenshot');
+      loadDonuts();
+    } catch (e) { showToast('Refine failed: ' + e.message); }
+  }
+
+  async function buildDonut(slug) {
+    try {
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/build`, { method: 'POST' });
+      const j = await r.json();
+      if (!r.ok) { showToast('Failed: ' + (j.error || r.status)); return; }
+      showToast('Building donut 🍩…');
+      loadDonuts();
+    } catch (e) { showToast('Failed: ' + e.message); }
+  }
+
+  async function draftDonut(slug) {
+    try {
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/drafts`, { method: 'POST' });
+      const j = await r.json();
+      if (!r.ok) { showToast('Failed: ' + (j.error || r.status)); return; }
+      showToast('Drafting outreach…');
+      loadDonuts();
+    } catch (e) { showToast('Failed: ' + e.message); }
+  }
+
+  async function sendDonutEmail(slug, which) {
+    if (!confirm(`Send the ${which} email via Mailgun?\n\nThis is a real send.`)) return;
+    try {
+      const r = await fetch(`/api/donut/${encodeURIComponent(slug)}/send`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ which }) });
+      const j = await r.json();
+      if (!r.ok) { showToast('Send failed: ' + (j.error || r.status)); return; }
+      showToast(`Sent to ${j.to} ✓`);
+      loadDonuts();
+    } catch (e) { showToast('Send failed: ' + e.message); }
+  }
+
+  // ── Markdown extractors ──────────────────────────────────────────
+  function extractSection(md, heading) {
+    if (!md) return null;
+    // Find the heading, then take everything up to the next ## heading
+    // (or end-of-string if it's the last section). JS regex has no \Z,
+    // so we don't try to anchor the tail — we slice manually instead.
+    const start = md.search(new RegExp(`^##\\s+${heading}\\b`, 'm'));
+    if (start < 0) return null;
+    const rest = md.slice(start);
+    const headingEnd = rest.indexOf('\n');
+    if (headingEnd < 0) return '';
+    const body = rest.slice(headingEnd + 1);
+    const nextHeading = body.search(/^##\s/m);
+    const sliced = nextHeading < 0 ? body : body.slice(0, nextHeading);
+    return sliced.trim();
+  }
+
+  // Pull each idea sub-block from `## Ideas`. Be strict about what counts as
+  // a new idea: only `### …` headings or `Idea N:` / `N.` / `N)` at line
+  // start. Crucially we DON'T split on `-` or `*` because nested bullets
+  // (e.g. "- CS new-grad test: PASS") would otherwise each look like a new idea.
+  function extractIdeas(md) {
+    const section = extractSection(md, 'Ideas');
+    if (!section) return [];
+    const blocks = section
+      .split(/\n(?=###\s|^\s*Idea\s+\d+|^\s*\d+[.)]\s+\S)/m)
+      .map(b => b.trim())
+      .filter(Boolean)
+      // Drop any "block" that doesn't actually start with an idea marker —
+      // protects against split eating leading prose under `## Ideas`.
+      .filter(b => /^(###\s|Idea\s+\d+|\d+[.)]\s)/i.test(b));
+    return blocks.slice(0, 3).map(b => {
+      const firstLine = b.split('\n')[0].replace(/^[#\s]+/, '').replace(/^Idea\s+\d+:\s*/i, '').replace(/^\d+[.)]\s*/, '');
+      return { pitch: firstLine.slice(0, 200), body: b };
+    });
+  }
+
+  // ── Polling — refresh while anything is baking ───────────────────
+  let donutPollTimer = null;
+  function startDonutPolling() {
+    if (donutPollTimer) return;
+    donutPollTimer = setInterval(() => {
+      if (currentTab !== 'donut') return;
+      const items = (donutsData?.items) || [];
+      const anyActive = items.some(d => d.activePhase);
+      if (anyActive) loadDonuts();
+    }, 5000);
+  }
+
+  // Prime count + cache on page load (so Submitted-view badges work pre-tab-switch)
+  fetch('/api/donuts').then(r => r.json()).then(d => {
+    donutsData = d;
+    const items = d.items || [];
+    const rc = document.getElementById('rail-count-donut');
+    if (rc) rc.textContent = items.length;
+    donutStateByApp = new Map();
+    for (const it of items) {
+      if (it.company && it.role) {
+        donutStateByApp.set(`${it.company.toLowerCase()}::${it.role.toLowerCase()}`, it.state);
+      }
+    }
+    startDonutPolling();
+  }).catch(() => {});
+
+  // ── Saved / bookmarks ─────────────────────────────────────────────
+  // Cross-view bookmarking. The star renders inline on any row across the 4
+  // existing views. Click toggles. State lives server-side in data/saved.json
+  // and is mirrored to savedKeys for cheap lookup during render.
+
+  function savedKey(source, key) { return `${source}::${key}`; }
+  function isSaved(source, key) { return savedKeys.has(savedKey(source, key)); }
+
+  // Inline star HTML. Place this inside any row template; pass an object that
+  // describes the row so the toggle handler can post to /api/saved.
+  function savedStarHTML({ source, key, label, meta }) {
+    const filled = isSaved(source, key);
+    const safeMeta = meta ? encodeURIComponent(JSON.stringify(meta)) : '';
+    const safeLabel = encodeURIComponent(label || key);
+    return `<button class="save-star ${filled ? 'saved' : ''}"
+      title="${filled ? 'Saved — click to unsave' : 'Save for later'}"
+      onclick="event.stopPropagation(); toggleSaved('${escapeHtml(source)}', '${escapeHtml(key).replace(/'/g, "\\'")}', '${safeLabel}', '${safeMeta}'); return false">${filled ? '★' : '☆'}</button>`;
+  }
+
+  async function toggleSaved(source, key, encLabel, encMeta) {
+    const wasSaved = isSaved(source, key);
+    try {
+      let r;
+      if (wasSaved) {
+        r = await fetch('/api/saved', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source, key }),
+        });
+      } else {
+        let meta = {};
+        if (encMeta) { try { meta = JSON.parse(decodeURIComponent(encMeta)); } catch {} }
+        const label = encLabel ? decodeURIComponent(encLabel) : key;
+        r = await fetch('/api/saved', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source, key, label, meta }),
+        });
+      }
+      if (!r.ok) { showToast('Save failed'); return; }
+      // Update cache + counts, then refresh whichever view is visible so stars repaint.
+      await primeSaved();
+      // renderTriage needs the cached triageData; calling it without args
+      // threw "Cannot read properties of undefined (reading 'items')". Skip
+      // the re-render if no cached data yet (next loadTriage will repaint).
+      if (currentTab === 'triage') { if (triageData) renderTriage(triageData); }
+      else if (currentTab === 'queue') loadQueue();
+      else if (currentTab === 'apps') loadApps();
+      else if (currentTab === 'donut') loadDonuts();
+      else if (currentTab === 'saved') loadSaved();
+      showToast(wasSaved ? 'Removed from Saved' : 'Saved ★');
+    } catch (e) { showToast('Save failed: ' + e.message); }
+  }
+
+  async function primeSaved() {
+    try {
+      const r = await fetch('/api/saved');
+      savedData = await r.json();
+      savedKeys = new Set((savedData.items || []).map(it => savedKey(it.source, it.key)));
+      const rc = document.getElementById('rail-count-saved');
+      if (rc) rc.textContent = savedKeys.size;
+    } catch {}
+  }
+
+  async function loadSaved() {
+    await primeSaved();
+    const list = document.getElementById('saved-list');
+    const items = (savedData?.items || []).slice().sort((a, b) => (b.savedAt || '').localeCompare(a.savedAt || ''));
+    if (!items.length) {
+      list.innerHTML = `
+        <div class="stage">
+          <div class="stage-icon">☆</div>
+          <div class="stage-title">Nothing saved yet</div>
+          <div class="stage-sub">Tap the star on any row in Triage, Drafts, Submitted, or Donuts</div>
+        </div>`;
+      updateColMeta();
+      return;
+    }
+    updateColMeta();
+
+    // Group by source so the page reads cleanly
+    const groups = { triage: [], queue: [], apps: [], donut: [] };
+    for (const it of items) (groups[it.source] || (groups.triage)).push(it);
+    const sourceLabel = { triage: 'Triage', queue: 'Drafts', apps: 'Submitted', donut: 'Donuts' };
+    const sourceIcon  = { triage: '◇', queue: '✎', apps: '✓', donut: '🍩' };
+
+    const sections = [];
+    for (const src of ['donut', 'apps', 'queue', 'triage']) {
+      const arr = groups[src];
+      if (!arr.length) continue;
+      const rows = arr.map(it => renderSavedRow(it, src)).join('');
+      sections.push(`
+        <div style="padding:14px 16px 6px;font-size:13px;font-weight:600;color:var(--ink-dim);display:flex;align-items:center;gap:8px">
+          <span>${sourceIcon[src] || '•'}</span>${escapeHtml(sourceLabel[src] || src)}
+          <span style="font-size:11px;font-weight:500;background:var(--bg-hover);border-radius:10px;padding:1px 8px">${arr.length}</span>
+        </div>
+        ${rows}`);
+    }
+    list.innerHTML = sections.join('');
+  }
+
+  function renderSavedRow(it, src) {
+    const m = it.meta || {};
+    const co = m.company || m.title || it.label || it.key;
+    const role = m.role || m.title || '';
+    const url = m.url || '';
+    const star = savedStarHTML({ source: it.source, key: it.key, label: it.label, meta: it.meta });
+    const action = src === 'donut'
+      ? `<a href="#" onclick="openDonutCard('${escapeHtml(m.slug || it.key)}');return false">Open donut ↗</a>`
+      : url
+        ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">Open ↗</a>`
+        : '';
+    const savedLabel = new Date(it.savedAt || 0).toLocaleDateString();
+    return `
+      <div class="app-row">
+        <div class="app-num">${star}</div>
+        <div class="app-body">
+          <div class="app-co">${escapeHtml(co)}</div>
+          ${role ? `<div class="app-title">${escapeHtml(role)}</div>` : ''}
+          <div class="app-meta">saved ${escapeHtml(savedLabel)} · from ${escapeHtml(src)}</div>
+          <div class="app-links">${action}</div>
+        </div>
+      </div>`;
+  }
+
+  // Prime saved cache on load so star states are correct before user opens any tab
+  primeSaved();
+</script>
+</body>
+</html>

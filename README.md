@@ -1,0 +1,118 @@
+# ApplyClaw
+
+ApplyClaw is a job-search pipeline built on [Claude Code](https://claude.ai/code). It scans company career pages, uses an LLM to triage new listings against your CV and profile, lets you review the shortlist in a small web UI, drafts application answers, and can optionally submit the roles you queue by driving a real browser.
+
+It is a local tool: you run it on your own machine or server, with your own Claude Code login. Nothing is hosted for you.
+
+## Based on career-ops
+
+ApplyClaw is a derivative of [career-ops](https://github.com/santifer/career-ops) by Santiago Fernández de Valderrama, released under the MIT license. The evaluation modes, scoring system, tracker scripts, PDF generation, templates, and Go dashboard come from that project. See [LICENSE](LICENSE) for both copyright notices.
+
+## What this fork adds
+
+- **LLM triage** of scanned listings against your CV and `modes/_profile.md` (`scripts/triage.mjs`).
+- **Review UI**, an Express app for reading the triage results and queueing roles (`ui/server.mjs`, `ui/public/index.html`).
+- **Application drafting** with `claude -p` (`scripts/draft-one.mjs`, `scripts/app-drafter.mjs`, `scripts/app-drafter-llm.mjs`).
+- **Autonomous submitter** that drives a real browser through `claude -p` and Playwright MCP, including account login, sign-up, and email verification through the Gmail MCP connector (`scripts/submitter.mjs`, `scripts/submit-worker.mjs`, `scripts/queue.mjs`).
+- **Workday submitter** with an encrypted per-tenant account vault (`scripts/workday-submitter.mjs`, `scripts/workday-account-store.mjs`).
+- **Handshake scanner** and login helper (`scripts/scan-handshake.mjs`, `scripts/hs-login.mjs`).
+- **Stealth Playwright MCP server** built on patchright (`scripts/playwright-stealth-mcp.mjs`).
+- **"Donut" outreach**: after applying, research the team, build a small demo site, and draft outreach emails. Sending uses Mailgun and demo sites deploy to Netlify (`scripts/donut.mjs`, `scripts/outreach-drafter.mjs`).
+- **Telegram notifications** (`scripts/notify.mjs`).
+- **Cron wrappers and systemd units** for running the daily chain on a server (`scripts/*.sh`, `ops/`).
+- **Config-driven identity**: names and contact details come from `config/profile.yml` through `scripts/lib/identity.mjs`, not from the code.
+
+Everything from upstream still works: single-offer evaluation, batch evaluation, ATS PDF generation, the tracker, and the terminal dashboard.
+
+## Requirements
+
+- Node.js 18 or later
+- [Claude Code CLI](https://claude.ai/code), installed and logged in (the pipeline shells out to `claude -p`)
+- Playwright with Chromium (`npx playwright install chromium`) for PDF generation and page checks
+- patchright (installed by `npm install`) for the stealth browser; it needs its own Chromium (`npx patchright install chromium`)
+- Optional: Go 1.24 or later to build the terminal dashboard in `dashboard/`
+- Optional: Gmail connector enabled in Claude Code, if you want the submitter to read email verification codes
+- Optional: a Telegram bot, a Mailgun domain, and a Netlify token for notifications, outreach, and demo-site deploys
+
+## Setup
+
+```bash
+git clone https://github.com/shumude/applyclaw.git
+cd applyclaw
+npm install
+npx playwright install chromium
+
+cp config/profile.example.yml config/profile.yml
+cp templates/portals.example.yml portals.yml
+cp modes/_profile.template.md modes/_profile.md
+cp .env.example .env
+```
+
+Then:
+
+1. Edit `config/profile.yml` with your name, contact details, target roles, and compensation.
+2. Write your CV as markdown in `cv.md` (see `examples/cv-example.md` for the shape).
+3. Edit `modes/_profile.md` with your archetypes and framing.
+4. Edit `portals.yml` with the companies and title filters you care about.
+5. Fill in only the variables you need in `.env`.
+6. Run `npm run doctor` to check the setup.
+
+Open `claude` in the repo for the interactive modes. See [docs/SETUP.md](docs/SETUP.md) for more detail.
+
+## Configuration
+
+All variables are optional and live in `.env` (see [.env.example](.env.example)). The main ones:
+
+| Variable | Used for |
+|----------|----------|
+| `CLAUDE_BIN`, `CLAUDE_MODEL` | Path to the `claude` CLI and the model used by drafters, submitters, and donut |
+| `TRIAGE_MODEL` | Model for triage (falls back to `CLAUDE_MODEL`) |
+| `UI_PORT` | Review UI port (default 3000) |
+| `UI_PASSWORD` | HTTP basic-auth password for the UI; with none set there is no authentication |
+| `UI_PUBLIC_URL` | Base URL used in notification links |
+| `DATA_REPO_URL` | Your private data repo, linked from notifications |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Telegram notifications |
+| `WORKDAY_VAULT_PASSPHRASE` | Encrypts the Workday account vault; losing it makes the vault unrecoverable |
+| `WORKDAY_VAULT_EMAIL_BASE` | Base address for per-tenant sign-up aliases (defaults to `candidate.email`) |
+| `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAILGUN_REGION` | Sending outreach email |
+| `OUTREACH_FROM`, `OUTREACH_REPLY_TO` | From and Reply-To addresses for outreach |
+| `NETLIFY_AUTH_TOKEN` | Deploying donut demo sites |
+| `GEMINI_API_KEY` | Only for the standalone `gemini-eval.mjs` evaluator |
+
+The UI listens on `0.0.0.0`. Run it on a private network or behind a VPN, and set `UI_PASSWORD`.
+
+## Daily pipeline
+
+On a server this is chained by `scripts/run-morning.sh` through `scripts/vm-cron-wrapper.sh` (examples of cron and systemd setup are in `scripts/` and `ops/`). The steps are:
+
+1. **Scan.** `scan.mjs` queries Greenhouse, Ashby, and Lever APIs for the companies in `portals.yml`. Optional extra discovery uses Bright Data (`scripts/discover-bd.mjs`) and Handshake (`scripts/scan-handshake.mjs`).
+2. **Triage.** `scripts/triage.mjs` sends fresh listings, your `cv.md`, and `modes/_profile.md` to `claude -p`, which scores each listing and recommends draft, skip, or verify-first. Output goes to `data/triage/`.
+3. **Review.** `ui/server.mjs` serves the shortlist. You decide which roles to pursue.
+4. **Draft.** Drafting produces answers to the application questions for the roles you pick, using your CV and profile.
+5. **Submit.** If you queue a role in the UI, `scripts/submit-worker.mjs` takes it from the queue and runs the submitter. If the submitter hits a question it cannot answer, it pauses the item and waits for you.
+
+After applying, the donut mode can research the team and draft outreach.
+
+## Responsible use
+
+- The submitter can submit applications on its own once you queue a role in the UI. It does not ask again before pressing submit. Only queue roles you have read and want to apply to.
+- Automating job sites, creating accounts on them, and driving them with a stealth browser may violate their terms of service. You are responsible for how you use this tool and for any consequences, including account bans.
+- The tool writes answers on your behalf. Read the drafts. Language models can get facts wrong.
+- The default triage rules in `scripts/triage.mjs` are tuned for a US-based new-graduate search (location handling, seniority filters, and similar). Edit them to fit your situation before relying on the results.
+- The interactive Claude Code modes (`apply`, `pipeline`, and so on) stop before submitting.
+
+See [LEGAL_DISCLAIMER.md](LEGAL_DISCLAIMER.md).
+
+## Your data
+
+`cv.md`, `config/profile.yml`, `portals.yml`, `modes/_profile.md`, `data/`, `reports/`, `output/`, and `donuts/` contain personal information and are gitignored. If you want them versioned or synced between machines, keep them in a separate private repo. See [DATA_CONTRACT.md](DATA_CONTRACT.md).
+
+## More documentation
+
+- [docs/SETUP.md](docs/SETUP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md), [docs/SCRIPTS.md](docs/SCRIPTS.md), [docs/CODEX.md](docs/CODEX.md)
+- [CLAUDE.md](CLAUDE.md) holds the instructions Claude Code reads in this repo
+- [CONTRIBUTING.md](CONTRIBUTING.md)
+
+## License
+
+MIT. Copyright (c) 2026 Santiago Fernández de Valderrama and shumude. See [LICENSE](LICENSE).
