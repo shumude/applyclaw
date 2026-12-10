@@ -2,7 +2,7 @@
 /**
  * ui/server.mjs — ApplyClaw review UI.
  *
- * Binds 0.0.0.0:3000 — keep it on a private network or VPN and/or set UI_PASSWORD.
+ * Binds 127.0.0.1:3000 by default (UI_HOST to change). See docs/AGENT_SETUP.md for remote access.
  *
  * Endpoints:
  *   GET  /                  — main HTML (HTMX-driven)
@@ -247,6 +247,8 @@ app.get('/api/queue/:date/:slug', (req, res) => {
 let pushTimer = null;
 let pendingPushReason = '';
 function schedulePush(reason = 'ui edit') {
+  // Opt-in: only for a PRIVATE data repo you own. Off by default.
+  if (process.env.UI_GIT_SYNC !== '1') return;
   pendingPushReason = reason;
   if (pushTimer) clearTimeout(pushTimer);
   pushTimer = setTimeout(() => {
@@ -2226,6 +2228,12 @@ app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date().toISO
 
 app.use(express.static(`${__dirname}/public`));
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`applyclaw UI on http://0.0.0.0:${PORT}  (public: ${UI_PUBLIC_URL})`);
+// Local-only by default. Set UI_HOST=0.0.0.0 to accept other machines directly
+// (then also set UI_PASSWORD); with `tailscale serve` you can leave this alone.
+const HOST = process.env.UI_HOST || '127.0.0.1';
+app.listen(PORT, HOST, () => {
+  console.log(`applyclaw UI on http://${HOST}:${PORT}  (public: ${UI_PUBLIC_URL})`);
+  if (HOST !== '127.0.0.1' && HOST !== 'localhost' && !process.env.UI_PASSWORD) {
+    console.warn('WARNING: UI is reachable from other machines with no UI_PASSWORD set.');
+  }
 });

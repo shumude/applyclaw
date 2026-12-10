@@ -8,4 +8,6 @@ Key points:
 - In interactive sessions, never submit an application on the user's behalf. The optional autonomous submitter (`scripts/submitter.mjs`) only submits roles the user explicitly queued in the review UI.
 - Origin: derived from [santifer/career-ops](https://github.com/santifer/career-ops) (MIT); extended with LLM triage, a review UI, drafting, an optional submitter, and outreach automation.
 
+If the user asks you to set up or install ApplyClaw, read `docs/AGENT_SETUP.md` and follow it stage by stage.
+
 For Codex-specific setup, see `docs/CODEX.md`.

@@ -89,11 +89,25 @@ If you open the folder in Claude Code before these exist, it walks you through c
 
 ## Setup
 
+The easy way is to let an AI coding agent do it with you. Clone the repo, open it in your agent (Claude Code, Codex, Gemini CLI or similar), and say:
+
+> Read docs/AGENT_SETUP.md and set this up for me.
+
 ```bash
 git clone https://github.com/shumude/applyclaw.git
 cd applyclaw
+claude
+```
+
+The agent installs what is needed, asks you about your background and what you are looking for, writes your personal files, runs a first scan so you can check the results, and opens the review page. It then offers the optional parts: running it on a machine that stays on, reaching the review page from your phone through [Tailscale](https://tailscale.com), notifications, and outreach. It will not submit or send anything during setup.
+
+<details>
+<summary>Manual setup</summary>
+
+```bash
 npm install
 npx playwright install chromium
+npx patchright install chromium
 
 cp config/profile.example.yml config/profile.yml
 cp templates/portals.example.yml portals.yml
@@ -102,16 +116,16 @@ cp .env.example .env
 mkdir -p data && cp examples/application-answers-example.md data/application-answers.md
 ```
 
-Then:
-
-1. Edit `config/profile.yml` with your name, contact details, target roles, and compensation.
-2. Write your CV as markdown in `cv.md` (see `examples/cv-example.md` for the shape).
-3. Edit `modes/_profile.md` with your archetypes and framing.
-4. Edit `portals.yml` with the companies and title filters you care about.
+1. Edit `config/profile.yml` with your name, contact details, target roles and pay range.
+2. Write your resume as markdown in `cv.md` (see `examples/cv-example.md` for the shape).
+3. Edit `modes/_profile.md`, especially what you are strong at and what you want to avoid.
+4. Edit `portals.yml` with the companies and job titles to watch.
 5. Fill in only the variables you need in `.env`.
-6. Run `npm run doctor` to check the setup.
+6. Run `npm run doctor`, then `node scan.mjs`, `node scripts/triage.mjs` and `node ui/server.mjs`.
 
-Open `claude` in the repo for the interactive modes. See [docs/SETUP.md](docs/SETUP.md) for more detail.
+[docs/AGENT_SETUP.md](docs/AGENT_SETUP.md) has the full steps, including server and Tailscale setup.
+
+</details>
 
 ## Configuration
 
@@ -122,6 +136,8 @@ All variables are optional and live in `.env` (see [.env.example](.env.example))
 | `CLAUDE_BIN`, `CLAUDE_MODEL` | Path to the `claude` CLI and the model used by drafters, submitters, and donut |
 | `TRIAGE_MODEL` | Model for triage (falls back to `CLAUDE_MODEL`) |
 | `UI_PORT` | Review UI port (default 3000) |
+| `UI_HOST` | Address the review page listens on (default `127.0.0.1`, local only) |
+| `UI_GIT_SYNC` | Set to `1` to commit and push data changes made in the review page; only for a private repo you own |
 | `UI_PASSWORD` | HTTP basic-auth password for the UI; with none set there is no authentication |
 | `UI_PUBLIC_URL` | Base URL used in notification links |
 | `DATA_REPO_URL` | Your private data repo, linked from notifications |
@@ -133,7 +149,7 @@ All variables are optional and live in `.env` (see [.env.example](.env.example))
 | `NETLIFY_AUTH_TOKEN` | Deploying donut demo sites |
 | `GEMINI_API_KEY` | Only for the standalone `gemini-eval.mjs` evaluator |
 
-The UI listens on `0.0.0.0`. Run it on a private network or behind a VPN, and set `UI_PASSWORD`.
+The review page only accepts connections from the same machine unless you change `UI_HOST`. To use it from your phone or another computer, see the Tailscale steps in [docs/AGENT_SETUP.md](docs/AGENT_SETUP.md). Never expose it to the open internet.
 
 ## Daily pipeline
 

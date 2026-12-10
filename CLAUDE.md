@@ -110,6 +110,8 @@ When using the [Gemini CLI](https://github.com/google-gemini/gemini-cli), the fo
 
 ### First Run — Onboarding (IMPORTANT)
 
+**Full setup:** if the user asks you to set up or install ApplyClaw, or any of the files below is missing, read `docs/AGENT_SETUP.md` and follow it stage by stage. It covers install, the user's personal files, the first run, the review page, running on a server, Tailscale access and the optional extras.
+
 **Before doing ANYTHING else, check if the system is set up.** Run these checks silently every time a session starts:
 
 1. Does `cv.md` exist?
