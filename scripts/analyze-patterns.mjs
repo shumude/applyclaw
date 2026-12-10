@@ -6,16 +6,16 @@
  * (archetype, seniority, remote, gaps, scores), classifies outcomes,
  * and outputs structured JSON with actionable patterns.
  *
- * Run: node analyze-patterns.mjs          (JSON to stdout)
- *      node analyze-patterns.mjs --summary (human-readable table)
- *      node analyze-patterns.mjs --min-threshold 3
+ * Run: node scripts/analyze-patterns.mjs          (JSON to stdout)
+ *      node scripts/analyze-patterns.mjs --summary (human-readable table)
+ *      node scripts/analyze-patterns.mjs --min-threshold 3
  */
 
 import { readFileSync, existsSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
-const APPLYCLAW = dirname(fileURLToPath(import.meta.url));
+const APPLYCLAW = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const APPS_FILE = existsSync(join(APPLYCLAW, 'data/applications.md'))
   ? join(APPLYCLAW, 'data/applications.md')
   : join(APPLYCLAW, 'applications.md');

@@ -1,23 +1,23 @@
 #!/usr/bin/env node
 
 /**
- * test-all.mjs — Comprehensive test suite for applyclaw
+ * scripts/test-all.mjs — Comprehensive test suite for applyclaw
  *
  * Run before merging any PR or pushing changes.
  * Tests: syntax, scripts, dashboard, data contract, leaks (paths/keys), modes.
  *
  * Usage:
- *   node test-all.mjs           # Run all tests
- *   node test-all.mjs --quick   # Skip dashboard build (faster)
+ *   node scripts/test-all.mjs           # Run all tests
+ *   node scripts/test-all.mjs --quick   # Skip dashboard build (faster)
  */
 
 import { execSync, execFileSync } from 'child_process';
 import { readFileSync, existsSync, readdirSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ROOT = __dirname;
+const ROOT = resolve(__dirname, '..');
 const QUICK = process.argv.includes('--quick');
 
 let passed = 0;
@@ -48,7 +48,14 @@ console.log('\n🧪 applyclaw test suite\n');
 
 console.log('1. Syntax checks');
 
-const mjsFiles = readdirSync(ROOT).filter(f => f.endsWith('.mjs'));
+// Every .mjs under scripts/ (including scripts/lib/) and ui/.
+const mjsFiles = [];
+for (const dir of ['scripts', 'scripts/lib', 'ui']) {
+  if (!fileExists(dir)) continue;
+  for (const f of readdirSync(join(ROOT, dir))) {
+    if (f.endsWith('.mjs')) mjsFiles.push(`${dir}/${f}`);
+  }
+}
 for (const f of mjsFiles) {
   const result = run('node', ['--check', f]);
   if (result !== null) {
@@ -63,11 +70,11 @@ for (const f of mjsFiles) {
 console.log('\n2. Script execution (graceful on empty data)');
 
 const scripts = [
-  { name: 'cv-sync-check.mjs', expectExit: 1, allowFail: true }, // fails without cv.md (normal in repo)
-  { name: 'verify-pipeline.mjs', expectExit: 0 },
-  { name: 'normalize-statuses.mjs', expectExit: 0 },
-  { name: 'dedup-tracker.mjs', expectExit: 0 },
-  { name: 'merge-tracker.mjs', expectExit: 0 },
+  { name: 'scripts/cv-sync-check.mjs', expectExit: 1, allowFail: true }, // fails without cv.md (normal in repo)
+  { name: 'scripts/verify-pipeline.mjs', expectExit: 0 },
+  { name: 'scripts/normalize-statuses.mjs', expectExit: 0 },
+  { name: 'scripts/dedup-tracker.mjs', expectExit: 0 },
+  { name: 'scripts/merge-tracker.mjs', expectExit: 0 },
 ];
 
 for (const { name, allowFail } of scripts) {
@@ -86,7 +93,7 @@ for (const { name, allowFail } of scripts) {
 console.log('\n3. Liveness classification');
 
 try {
-  const { classifyLiveness } = await import(pathToFileURL(join(ROOT, 'liveness-core.mjs')).href);
+  const { classifyLiveness } = await import(pathToFileURL(join(ROOT, 'scripts', 'liveness-core.mjs')).href);
 
   const expiredChromeApply = classifyLiveness({
     finalUrl: 'https://example.com/jobs/closed-role',
@@ -139,7 +146,11 @@ console.log('\n5. Data contract validation');
 
 // Check system files exist
 const systemFiles = [
-  'CLAUDE.md', 'VERSION', 'DATA_CONTRACT.md', '.env.example',
+  'CLAUDE.md', 'package.json', 'docs/DATA_CONTRACT.md', '.env.example',
+  'docs/CONTRIBUTING.md', 'docs/CODE_OF_CONDUCT.md', 'docs/LEGAL_DISCLAIMER.md',
+  'docs/examples/README.md', 'scripts/ops/applyclaw-ui.service',
+  'templates/fonts/dm-sans-latin.woff2', 'templates/fonts/space-grotesk-latin.woff2',
+  'scripts/generate-pdf.mjs', 'scripts/scan.mjs', 'scripts/merge-tracker.mjs', 'scripts/liveness-core.mjs',
   'modes/_shared.md', 'modes/_profile.template.md',
   'modes/oferta.md', 'modes/pdf.md', 'modes/scan.md',
   'templates/states.yml', 'templates/cv-template.html',
@@ -196,7 +207,7 @@ if (!inGit) {
   let leakFound = false;
   for (const { label, re, allow, redact } of leakChecks) {
     // -o prints only the matched text, so each match is judged on its own.
-    const result = run(`git grep -noE "${re}" -- ${grepPathspec} ':!test-all.mjs' 2>/dev/null`);
+    const result = run(`git grep -noE "${re}" -- ${grepPathspec} ':!scripts/test-all.mjs' 2>/dev/null`);
     if (!result) continue;
     for (const line of result.split('\n').filter(Boolean)) {
       const [file, lineNo, ...rest] = line.split(':');
@@ -256,19 +267,25 @@ for (const section of requiredSections) {
   }
 }
 
-// ── 9. VERSION FILE ─────────────────────────────────────────────
+// ── 9. VERSION (package.json) ───────────────────────────────────
 
-console.log('\n9. Version file');
+console.log('\n9. Version');
 
-if (fileExists('VERSION')) {
-  const version = readFile('VERSION').trim();
+try {
+  const version = JSON.parse(readFile('package.json')).version;
   if (/^\d+\.\d+\.\d+$/.test(version)) {
-    pass(`VERSION is valid semver: ${version}`);
+    pass(`package.json version is valid semver: ${version}`);
   } else {
-    fail(`VERSION is not valid semver: "${version}"`);
+    fail(`package.json version is not valid semver: "${version}"`);
   }
+} catch (e) {
+  fail(`package.json unreadable: ${e.message}`);
+}
+
+if (!fileExists('VERSION')) {
+  pass('No stray VERSION file (package.json is the single source)');
 } else {
-  fail('VERSION file missing');
+  warn('VERSION file exists at root; package.json carries the version');
 }
 
 // ── SUMMARY ─────────────────────────────────────────────────────

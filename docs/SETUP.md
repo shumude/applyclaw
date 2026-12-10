@@ -68,8 +68,8 @@ Then paste a job offer URL or description. ApplyClaw will automatically evaluate
 ## Verify Setup
 
 ```bash
-node cv-sync-check.mjs      # Check configuration
-node verify-pipeline.mjs     # Check pipeline integrity
+node scripts/cv-sync-check.mjs      # Check configuration
+node scripts/verify-pipeline.mjs     # Check pipeline integrity
 ```
 
 ## Automation (Optional)
@@ -78,7 +78,7 @@ The scan, triage, review UI, drafting, and submit steps are described in the REA
 
 ```bash
 cp .env.example .env              # fill in only what you use
-node scan.mjs                     # scan portals
+node scripts/scan.mjs                     # scan portals
 node scripts/triage.mjs           # LLM triage (uses claude -p)
 node ui/server.mjs                # review UI on http://localhost:3000
 ```

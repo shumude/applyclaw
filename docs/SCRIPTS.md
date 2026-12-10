@@ -1,20 +1,20 @@
 # Scripts Reference
 
-All scripts live in the project root as `.mjs` modules and are exposed via `npm run <name>`.
+All scripts live in `scripts/` as `.mjs` modules; the common ones are exposed via `npm run <name>`.
 
 ## Quick Reference
 
 | Command | Script | Purpose |
 |---------|--------|---------|
-| `npm run doctor` | `doctor.mjs` | Validate setup prerequisites |
-| `npm run verify` | `verify-pipeline.mjs` | Check pipeline data integrity |
-| `npm run normalize` | `normalize-statuses.mjs` | Fix non-canonical statuses |
-| `npm run dedup` | `dedup-tracker.mjs` | Remove duplicate tracker entries |
-| `npm run merge` | `merge-tracker.mjs` | Merge batch TSVs into applications.md |
-| `npm run pdf` | `generate-pdf.mjs` | Convert HTML to ATS-optimized PDF |
-| `npm run sync-check` | `cv-sync-check.mjs` | Validate CV/profile consistency |
-| `npm run liveness` | `check-liveness.mjs` | Test if job URLs are still active |
-| `npm run scan` | `scan.mjs` | Zero-token portal scanner |
+| `npm run doctor` | `scripts/doctor.mjs` | Validate setup prerequisites |
+| `npm run verify` | `scripts/verify-pipeline.mjs` | Check pipeline data integrity |
+| `npm run normalize` | `scripts/normalize-statuses.mjs` | Fix non-canonical statuses |
+| `npm run dedup` | `scripts/dedup-tracker.mjs` | Remove duplicate tracker entries |
+| `npm run merge` | `scripts/merge-tracker.mjs` | Merge batch TSVs into applications.md |
+| `npm run pdf` | `scripts/generate-pdf.mjs` | Convert HTML to ATS-optimized PDF |
+| `npm run sync-check` | `scripts/cv-sync-check.mjs` | Validate CV/profile consistency |
+| `npm run liveness` | `scripts/check-liveness.mjs` | Test if job URLs are still active |
+| `npm run scan` | `scripts/scan.mjs` | Zero-token portal scanner |
 
 ---
 
@@ -90,7 +90,7 @@ Processed TSVs are moved to `batch/tracker-additions/merged/`.
 
 ## pdf
 
-Renders an HTML file to a print-quality, ATS-parseable PDF via headless Chromium. Resolves font paths from `fonts/`, normalizes Unicode for ATS compatibility (em-dashes, smart quotes, zero-width characters), and reports page count and file size.
+Renders an HTML file to a print-quality, ATS-parseable PDF via headless Chromium. Resolves font paths from `templates/fonts/`, normalizes Unicode for ATS compatibility (em-dashes, smart quotes, zero-width characters), and reports page count and file size.
 
 ```bash
 npm run pdf -- input.html output.pdf
@@ -167,4 +167,4 @@ These live in `scripts/` and `ui/` and are not exposed through `npm run`. Run th
 
 Tests that do not need the network: `node scripts/workday-account-store.test.mjs`, `node scripts/submit-worker.test.mjs`.
 
-`ops/` contains systemd unit templates for the UI and the submit worker. Replace `YOUR_USER` with your username before installing them.
+`scripts/ops/` contains systemd unit templates for the UI and the submit worker. Replace `YOUR_USER` with your username before installing them.

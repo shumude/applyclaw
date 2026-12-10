@@ -8,7 +8,7 @@ Load the patterns context:
 - Read file (if exists): data/applications.md
 
 You can also run the pattern analysis script for structured data:
-node analyze-patterns.mjs --summary
+node scripts/analyze-patterns.mjs --summary
 
 Then execute the patterns mode as defined in modes/patterns.md.
 Identify what's working, what isn't, and provide actionable recommendations.

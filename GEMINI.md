@@ -20,7 +20,7 @@ ApplyClaw is derived from [santifer/career-ops](https://github.com/santifer/care
 
 **System Layer (shared code and prompts — do NOT put user data here):**
 - `modes/_shared.md`, `modes/oferta.md`, all other modes
-- `GEMINI.md`, `CLAUDE.md`, `*.mjs` scripts, `templates/*`, `batch/*`
+- `GEMINI.md`, `CLAUDE.md`, `scripts/*`, `templates/*`, `batch/*`
 
 **THE RULE:** When the user asks to customize anything (archetypes, narrative, negotiation scripts, proof points, location policy, comp targets), ALWAYS write to `modes/_profile.md` or `config/profile.yml`. NEVER edit `modes/_shared.md` for user-specific content.
 
@@ -92,10 +92,10 @@ If `modes/_profile.md` is missing, copy from `modes/_profile.template.md` silent
 | `data/pipeline.md` | Inbox of pending URLs |
 | `portals.yml` | Query and company config |
 | `templates/cv-template.html` | HTML template for CVs |
-| `generate-pdf.mjs` | Playwright: HTML to PDF |
+| `scripts/generate-pdf.mjs` | Playwright: HTML to PDF |
 | `article-digest.md` | Proof points from portfolio (optional) |
 | `interview-prep/story-bank.md` | Accumulated STAR+R stories |
-| `gemini-eval.mjs` | Standalone Gemini API evaluator (no CLI required) |
+| `scripts/gemini-eval.mjs` | Standalone Gemini API evaluator (no CLI required) |
 
 ## Ethical Use — CRITICAL
 
@@ -106,7 +106,7 @@ If `modes/_profile.md` is missing, copy from `modes/_profile.template.md` silent
 
 ## Pipeline Integrity
 
-1. **NEVER edit applications.md to ADD new entries** — Write TSV in `batch/tracker-additions/` and `node merge-tracker.mjs` handles the merge.
-2. Run `node verify-pipeline.mjs` to check health.
+1. **NEVER edit applications.md to ADD new entries** — Write TSV in `batch/tracker-additions/` and `node scripts/merge-tracker.mjs` handles the merge.
+2. Run `node scripts/verify-pipeline.mjs` to check health.
 3. All reports MUST include `**URL:**` and `**Legitimacy:**` in the header.
 4. All statuses MUST be canonical (see `templates/states.yml`).

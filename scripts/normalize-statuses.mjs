@@ -8,14 +8,14 @@
  * Also strips markdown bold (**) and dates from the status field,
  * moving DUPLICADO info to the notes column.
  *
- * Run: node applyclaw/normalize-statuses.mjs [--dry-run]
+ * Run: node scripts/normalize-statuses.mjs [--dry-run]
  */
 
 import { readFileSync, writeFileSync, copyFileSync, existsSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
-const APPLYCLAW = dirname(fileURLToPath(import.meta.url));
+const APPLYCLAW = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Support both layouts: data/applications.md (boilerplate) and applications.md (original)
 const APPS_FILE = existsSync(join(APPLYCLAW, 'data/applications.md'))
   ? join(APPLYCLAW, 'data/applications.md')

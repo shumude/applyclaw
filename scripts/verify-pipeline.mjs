@@ -11,14 +11,14 @@
  * 6. No pending TSVs in tracker-additions/ (only in merged/ or archived/)
  * 7. states.yml canonical IDs for cross-system consistency
  *
- * Run: node applyclaw/verify-pipeline.mjs
+ * Run: node scripts/verify-pipeline.mjs
  */
 
 import { readFileSync, readdirSync, existsSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
-const APPLYCLAW = dirname(fileURLToPath(import.meta.url));
+const APPLYCLAW = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Support both layouts: data/applications.md (boilerplate) and applications.md (original)
 const APPS_FILE = existsSync(join(APPLYCLAW, 'data/applications.md'))
   ? join(APPLYCLAW, 'data/applications.md')

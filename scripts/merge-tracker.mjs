@@ -11,15 +11,15 @@
  * If duplicate with higher score → update in-place, update report link
  * Validates status against states.yml (rejects non-canonical, logs warning)
  *
- * Run: node applyclaw/merge-tracker.mjs [--dry-run] [--verify]
+ * Run: node scripts/merge-tracker.mjs [--dry-run] [--verify]
  */
 
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, renameSync, existsSync } from 'fs';
-import { join, basename, dirname } from 'path';
+import { join, basename, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
 
-const APPLYCLAW = dirname(fileURLToPath(import.meta.url));
+const APPLYCLAW = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Support both layouts: data/applications.md (boilerplate) and applications.md (original)
 const APPS_FILE = existsSync(join(APPLYCLAW, 'data/applications.md'))
   ? join(APPLYCLAW, 'data/applications.md')
@@ -328,7 +328,7 @@ if (DRY_RUN) console.log('(dry-run — no changes written)');
 if (VERIFY && !DRY_RUN) {
   console.log('\n--- Running verification ---');
   try {
-    execFileSync('node', [join(APPLYCLAW, 'verify-pipeline.mjs')], { stdio: 'inherit' });
+    execFileSync('node', [join(APPLYCLAW, 'scripts', 'verify-pipeline.mjs')], { stdio: 'inherit' });
   } catch (e) {
     process.exit(1);
   }

@@ -36,11 +36,11 @@ Copy from `templates/portals.example.yml` and customize:
 ## CV Template (templates/cv-template.html)
 
 The HTML template uses these design tokens:
-- **Fonts**: Space Grotesk (headings) + DM Sans (body) -- self-hosted in `fonts/`
+- **Fonts**: Space Grotesk (headings) + DM Sans (body) -- self-hosted in `templates/fonts/`
 - **Colors**: Cyan primary (`hsl(187,74%,32%)`) + Purple accent (`hsl(270,70%,45%)`)
 - **Layout**: Single-column, ATS-optimized
 
-To customize fonts/colors, edit the CSS in the template. Update font files in `fonts/` if switching fonts.
+To customize fonts/colors, edit the CSS in the template. Update font files in `templates/fonts/` if switching fonts.
 
 ## Negotiation Scripts (modes/_shared.md)
 
@@ -72,5 +72,5 @@ Save hooks in `.claude/settings.json`.
 
 The canonical states rarely need changing. If you add new states, update:
 1. `templates/states.yml`
-2. `normalize-statuses.mjs` (alias mappings)
+2. `scripts/normalize-statuses.mjs` (alias mappings)
 3. `modes/_shared.md` (any references)

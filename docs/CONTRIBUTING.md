@@ -20,7 +20,7 @@ PRs without a corresponding issue may be closed if they don't align with the pro
 2. Fork the repo
 3. Create a branch (`git checkout -b feature/my-feature`)
 4. Make your changes
-5. Test with a fresh clone (see [docs/SETUP.md](docs/SETUP.md))
+5. Test with a fresh clone (see [SETUP.md](SETUP.md))
 6. Commit and push
 7. Open a Pull Request referencing the issue
 
@@ -30,7 +30,7 @@ PRs without a corresponding issue may be closed if they don't align with the pro
 - Add companies to `templates/portals.example.yml`
 - Translate modes to other languages
 - Improve documentation
-- Add example CVs for different roles (in `examples/`)
+- Add example CVs for different roles (in `docs/examples/`)
 - Report bugs via [Issues](https://github.com/shumude/applyclaw/issues)
 
 **Bigger contributions:**
@@ -52,16 +52,16 @@ PRs without a corresponding issue may be closed if they don't align with the pro
 - **PRs that scrape platforms prohibiting automated access** (LinkedIn, etc.). We actively reject these to respect third-party ToS.
 - **PRs that make application submission happen without an explicit user action.** The submitter must only act on roles the user queued. Interactive modes must stop before Submit.
 - **PRs that add external API dependencies** without prior discussion in an issue.
-- **PRs containing personal data** (real CVs, emails, phone numbers). Use `examples/` with fictional data instead.
+- **PRs containing personal data** (real CVs, emails, phone numbers). Use `docs/examples/` with fictional data instead.
 
 ## Development
 
 ```bash
 # Scripts
 npm run doctor                # Setup validation
-node verify-pipeline.mjs     # Health check
-node cv-sync-check.mjs        # Config check
-node test-all.mjs             # Full check suite (add --quick to skip the dashboard build)
+node scripts/verify-pipeline.mjs     # Health check
+node scripts/cv-sync-check.mjs        # Config check
+node scripts/test-all.mjs             # Full check suite (add --quick to skip the dashboard build)
 
 # Dashboard
 cd dashboard && go build -o career-dashboard .
@@ -71,4 +71,4 @@ cd dashboard && go build -o career-dashboard .
 ## Need Help?
 
 - [Open an issue](https://github.com/shumude/applyclaw/issues)
-- [Read the architecture docs](docs/ARCHITECTURE.md)
+- [Read the architecture docs](ARCHITECTURE.md)

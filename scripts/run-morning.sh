@@ -11,7 +11,7 @@ cd "$REPO"
 export PATH=$PATH:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$HOME/.npm-global/bin
 
 echo "[$(date +%F\ %H:%M)] morning chain: scan"
-node "$REPO"/scan.mjs
+node "$REPO"/scripts/scan.mjs
 
 echo "[$(date +%F\ %H:%M)] morning chain: discover-bd"
 node "$REPO"/scripts/discover-bd.mjs || echo "  discover-bd failed (non-fatal)"

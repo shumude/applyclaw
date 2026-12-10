@@ -50,19 +50,18 @@ These files contain system logic, scripts, templates, and instructions. They con
 | `modes/de/*` | German language modes |
 | `CLAUDE.md` | Agent instructions |
 | `AGENTS.md` | Codex instructions |
-| `*.mjs` | Utility scripts |
-| `scripts/*` | Triage, drafting, submitter, scanners, notifications, cron wrappers |
+| `scripts/*` | Utility scripts, triage, drafting, submitter, scanners, notifications, cron wrappers |
 | `ui/*` | Review UI |
-| `ops/*` | systemd unit templates |
+| `scripts/ops/*` | systemd unit templates |
 | `batch/batch-prompt.md` | Batch worker prompt |
 | `batch/batch-runner.sh` | Batch orchestrator |
 | `dashboard/*` | Go TUI dashboard |
 | `templates/*` | Base templates |
-| `fonts/*` | Self-hosted fonts |
+| `templates/fonts/*` | Self-hosted fonts |
 | `.claude/skills/*` | Skill definitions |
 | `docs/*` | Documentation |
-| `VERSION` | Current version number |
-| `DATA_CONTRACT.md` | This file |
+| `package.json` | Package manifest and current version number |
+| `docs/DATA_CONTRACT.md` | This file |
 
 ## The Rule
 

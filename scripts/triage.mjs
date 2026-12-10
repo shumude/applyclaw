@@ -45,7 +45,7 @@ const cutoff = new Date(Date.now() - 48 * 60 * 60 * 1000).toLocaleDateString('en
 // ~$1.20/run worst case, which is fine. Set TRIAGE_MAX_INPUT=N to cap.
 const MAX_INPUT = parseInt(process.env.TRIAGE_MAX_INPUT || '500', 10);
 
-// JD bodies captured by scan.mjs (keyed by url).
+// JD bodies captured by scripts/scan.mjs (keyed by url).
 const JD_BODIES_PATH = `${REPO}/data/jd-bodies.json`;
 let jdBodies = {};
 if (existsSync(JD_BODIES_PATH)) {
@@ -175,7 +175,7 @@ const NONUS = /(paris|london|berlin|munich|amsterdam|stockholm|madrid|barcelona|
 
 // Freshness cutoff: drop roles older than STALE_THRESHOLD_DAYS. Default
 // raised from 2 → 7 because the strict 2-day cutoff was dropping ~450
-// roles per run that scan.mjs couldn't tag with a precise posted_at.
+// roles per run that scripts/scan.mjs couldn't tag with a precise posted_at.
 // Sonnet itself downgrades stale roles in scoring, so we're not leaking
 // stale junk into drafts — we're just letting Sonnet see more candidates.
 const STALE_THRESHOLD_DAYS = parseInt(process.env.STALE_THRESHOLD_DAYS || '7', 10);

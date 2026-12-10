@@ -52,11 +52,11 @@ something is unknown, leave a clearly marked blank and tell them.
 
 | File | How to create it |
 |---|---|
-| `cv.md` | Ask for their resume (pasted text, a file, or a LinkedIn export). Convert to clean markdown. Shape: `examples/cv-example.md`. |
+| `cv.md` | Ask for their resume (pasted text, a file, or a LinkedIn export). Convert to clean markdown. Shape: `docs/examples/cv-example.md`. |
 | `config/profile.yml` | Copy `config/profile.example.yml`. Fill in name, email, phone, location, links, work authorization (`location.visa_status`), target roles, pay range, and `preferences.excluded_companies` (companies they never want to see). |
 | `modes/_profile.md` | Copy `modes/_profile.template.md`. The sections **Stack reality** and **What I'm looking for / Avoiding** matter most: triage reads them. Ask what they are strong at, what they can do with help, and what they do not want. Be honest, not flattering. |
 | `portals.yml` | Copy `templates/portals.example.yml`. Set the title filters to their target roles and trim or extend the company list with them. |
-| `data/application-answers.md` | Copy `examples/application-answers-example.md`. Draft each answer from the interview and have them correct it; these get reused in real applications. |
+| `data/application-answers.md` | Copy `docs/examples/application-answers-example.md`. Draft each answer from the interview and have them correct it; these get reused in real applications. |
 | `.env` | `cp .env.example .env`. Leave everything commented until a later stage needs it. |
 
 The triage rules in `scripts/triage.mjs` (experience cutoffs, location handling) assume
@@ -69,7 +69,7 @@ Then run `npm run doctor` and fix anything it reports.
 ## Stage 3 — First run
 
 ```bash
-node scan.mjs                 # finds postings; no model cost
+node scripts/scan.mjs                 # finds postings; no model cost
 node scripts/triage.mjs       # scores them; uses their Claude Code plan
 ```
 
@@ -95,8 +95,8 @@ asked for more.
 
 For a machine that stays on. Steps assume Linux with systemd.
 
-1. **Background services.** Copy `ops/applyclaw-ui.service` and
-   `ops/applyclaw-submit-worker.service` to `~/.config/systemd/user/`, replace
+1. **Background services.** Copy `scripts/ops/applyclaw-ui.service` and
+   `scripts/ops/applyclaw-submit-worker.service` to `~/.config/systemd/user/`, replace
    `YOUR_USER` and the paths, then `systemctl --user enable --now applyclaw-ui`.
    Enable the submit worker only if they want automatic submission.
 2. **Daily run.** Add a cron entry that runs `scripts/run-morning.sh` at a time they

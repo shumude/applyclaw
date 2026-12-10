@@ -8,8 +8,8 @@
  * passed as a command-line argument.
  *
  * Usage:
- *   node gemini-eval.mjs "Paste full JD text here"
- *   node gemini-eval.mjs --file ./jds/my-job.txt
+ *   node scripts/gemini-eval.mjs "Paste full JD text here"
+ *   node scripts/gemini-eval.mjs --file ./jds/my-job.txt
  *
  * Requires:
  *   GEMINI_API_KEY in .env (or environment variable)
@@ -18,7 +18,7 @@
  */
 
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 // ---------------------------------------------------------------------------
@@ -26,7 +26,7 @@ import { fileURLToPath } from 'url';
 // ---------------------------------------------------------------------------
 try {
   const { config } = await import('dotenv');
-  config();
+  config({ path: join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), '.env') });
 } catch {
   // dotenv is optional — fall back to process.env if not installed
 }
@@ -36,7 +36,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 // ---------------------------------------------------------------------------
 // Paths
 // ---------------------------------------------------------------------------
-const ROOT = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const PATHS = {
   // Primary evaluation logic lives in these two mode files
@@ -63,9 +63,9 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   Evaluate a job offer using Google Gemini instead of Claude.
 
   USAGE
-    node gemini-eval.mjs "<JD text>"
-    node gemini-eval.mjs --file ./jds/my-job.txt
-    node gemini-eval.mjs --model gemini-2.0-flash "<JD text>"
+    node scripts/gemini-eval.mjs "<JD text>"
+    node scripts/gemini-eval.mjs --file ./jds/my-job.txt
+    node scripts/gemini-eval.mjs --model gemini-2.0-flash "<JD text>"
 
   OPTIONS
     --file <path>    Read JD from a file instead of inline text
@@ -79,8 +79,8 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
     3. Run: npm install   (installs @google/generative-ai + dotenv)
 
   EXAMPLES
-    node gemini-eval.mjs "We are looking for a Senior AI Engineer..."
-    node gemini-eval.mjs --file ./jds/openai-swe.txt
+    node scripts/gemini-eval.mjs "We are looking for a Senior AI Engineer..."
+    node scripts/gemini-eval.mjs --file ./jds/openai-swe.txt
 `);
   process.exit(0);
 }

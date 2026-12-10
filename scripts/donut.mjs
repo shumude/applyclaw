@@ -156,7 +156,7 @@ function researchPrompt() {
   };
 
   // JD body — must come from the local cache (data/jd-bodies.json), populated
-  // by scan.mjs / scan-handshake.mjs / dropin. We do not pass URLs to Claude
+  // by scripts/scan.mjs / scan-handshake.mjs / dropin. We do not pass URLs to Claude
   // and ask it to fetch, because Handshake (and other auth-walled portals)
   // require a session Claude doesn't have. Cache miss = research without JD body.
   let jdSection = '';

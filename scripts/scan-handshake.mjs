@@ -4,7 +4,7 @@
  *
  * Runs multiple search passes (configurable queries + recommended), extracts
  * job cards, then opens each new job's detail page to grab the full JD body.
- * Outputs to scan-history.tsv + jd-bodies.json like the main scan.mjs.
+ * Outputs to scan-history.tsv + jd-bodies.json like the main scripts/scan.mjs.
  *
  * Usage:
  *   node scripts/scan-handshake.mjs [--pages N]

@@ -6,14 +6,14 @@
  * Keeps entry with highest score. If discarded entry had more advanced status,
  * preserves that status. Merges notes.
  *
- * Run: node applyclaw/dedup-tracker.mjs [--dry-run]
+ * Run: node scripts/dedup-tracker.mjs [--dry-run]
  */
 
 import { readFileSync, writeFileSync, copyFileSync, existsSync, mkdirSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
-const APPLYCLAW = dirname(fileURLToPath(import.meta.url));
+const APPLYCLAW = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Support both layouts: data/applications.md (boilerplate) and applications.md (original)
 const APPS_FILE = existsSync(join(APPLYCLAW, 'data/applications.md'))
   ? join(APPLYCLAW, 'data/applications.md')

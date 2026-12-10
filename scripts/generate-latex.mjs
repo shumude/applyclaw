@@ -4,7 +4,7 @@
  * generate-latex.mjs — Validate and compile a generated .tex CV file to PDF
  *
  * Usage:
- *   node generate-latex.mjs <input.tex> [output.pdf]
+ *   node scripts/generate-latex.mjs <input.tex> [output.pdf]
  *
  * Reads the .tex file, validates structure, compiles to PDF via pdflatex.
  * If output.pdf is omitted, writes to the same directory as input with .pdf extension.
@@ -35,7 +35,7 @@ async function main() {
   const inputPath = process.argv[2];
   const outputPath = process.argv[3]; // optional
   if (!inputPath) {
-    console.error('Usage: node generate-latex.mjs <input.tex> [output.pdf]');
+    console.error('Usage: node scripts/generate-latex.mjs <input.tex> [output.pdf]');
     process.exit(1);
   }
 

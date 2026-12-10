@@ -6,11 +6,11 @@
  */
 
 import { existsSync, mkdirSync, readdirSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const projectRoot = __dirname;
+const projectRoot = resolve(__dirname, '..');
 
 // ANSI colors (only on TTY)
 const isTTY = process.stdout.isTTY;
@@ -71,7 +71,7 @@ function checkCv() {
     label: 'cv.md not found',
     fix: [
       'Create cv.md in the project root with your CV in markdown',
-      'See examples/ for reference CVs',
+      'See docs/examples/ for reference CVs',
     ],
   };
 }
@@ -105,12 +105,12 @@ function checkPortals() {
 }
 
 function checkFonts() {
-  const fontsDir = join(projectRoot, 'fonts');
+  const fontsDir = join(projectRoot, 'templates', 'fonts');
   if (!existsSync(fontsDir)) {
     return {
       pass: false,
-      label: 'fonts/ directory not found',
-      fix: 'The fonts/ directory is required for PDF generation',
+      label: 'templates/fonts/ directory not found',
+      fix: 'The templates/fonts/ directory is required for PDF generation',
     };
   }
   try {
@@ -118,15 +118,15 @@ function checkFonts() {
     if (files.length === 0) {
       return {
         pass: false,
-        label: 'fonts/ directory is empty',
-        fix: 'The fonts/ directory must contain font files for PDF generation',
+        label: 'templates/fonts/ directory is empty',
+        fix: 'The templates/fonts/ directory must contain font files for PDF generation',
       };
     }
   } catch {
     return {
       pass: false,
-      label: 'fonts/ directory not readable',
-      fix: 'Check permissions on the fonts/ directory',
+      label: 'templates/fonts/ directory not readable',
+      fix: 'Check permissions on the templates/fonts/ directory',
     };
   }
   return { pass: true, label: 'Fonts directory ready' };
@@ -192,6 +192,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('doctor.mjs failed:', err.message);
+  console.error('scripts/doctor.mjs failed:', err.message);
   process.exit(1);
 });

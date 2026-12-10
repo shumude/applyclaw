@@ -11,7 +11,7 @@ Load the scan context:
 - Read file (if exists): data/scan-history.tsv
 
 Then execute the scan mode as defined in modes/scan.md.
-You can also run the zero-token scanner: node scan.mjs
+You can also run the zero-token scanner: node scripts/scan.mjs
 
 Additional filters (if any): $ARGUMENTS
 """
