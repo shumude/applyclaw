@@ -1,8 +1,27 @@
 # ApplyClaw
 
-ApplyClaw is a job-search pipeline built on [Claude Code](https://claude.ai/code). It scans company career pages, uses an LLM to triage new listings against your CV and profile, lets you review the shortlist in a small web UI, drafts application answers, and can optionally submit the roles you queue by driving a real browser.
+We both hate Workday. So I made my computer deal with it.
 
-It is a local tool: you run it on your own machine or server, with your own Claude Code login. Nothing is hosted for you.
+ApplyClaw checks company career pages every morning, reads each new posting against your resume, and gives you a short list. You pick the ones you want. It drafts the answers, fills in the form, and submits. That includes making the Workday account and clicking the verification email.
+
+I built it during my own new-grad job search, when I noticed I was spending more time retyping my address than deciding where I wanted to work.
+
+It runs on your own machine with your own [Claude Code](https://claude.ai/code) login. Nothing is hosted for you. Your resume and answers live in plain files on your machine; they are sent to the model that reads them and to the forms you choose, and nowhere else.
+
+## What it needs to know about you
+
+The tool is only as good as what you tell it. All of this stays in gitignored files:
+
+| File | What goes in it |
+|---|---|
+| `cv.md` | Your resume in markdown. The source for every answer and score. |
+| `config/profile.yml` | Name, contact details, location, work authorization, target roles, pay range, companies to exclude. |
+| `modes/_profile.md` | How you want to be framed: what you are actually good at, what you want, what you avoid. |
+| `data/application-answers.md` | Your own answers to the common questions, reused across applications. |
+| `portals.yml` | Which companies and job titles to watch. |
+| `modes/_outreach.md` | Your writing voice for outreach (optional). |
+
+If you open the folder in Claude Code before these exist, it walks you through creating them.
 
 ## Based on career-ops
 
@@ -46,6 +65,7 @@ cp config/profile.example.yml config/profile.yml
 cp templates/portals.example.yml portals.yml
 cp modes/_profile.template.md modes/_profile.md
 cp .env.example .env
+mkdir -p data && cp examples/application-answers-example.md data/application-answers.md
 ```
 
 Then:

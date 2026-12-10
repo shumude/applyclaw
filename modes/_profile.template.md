@@ -52,6 +52,19 @@ Use the candidate's exit story from `config/profile.yml` to frame ALL content:
 - **In STAR stories:** Reference proof points from article-digest.md
 - **In Draft Answers:** The transition narrative appears in the first response
 
+## Stack reality
+
+<!-- Read by scripts/triage.mjs. Be honest: this decides which roles you get shown. -->
+- Strong (can defend in an interview): ...
+- Working knowledge (can ship with help or AI tooling): ...
+- Not a fit (do not surface roles that need from-scratch fluency here): ...
+
+## Canonical "What I'm looking for / Avoiding"
+
+<!-- Read by scripts/triage.mjs and reused in application answers. -->
+- Looking for: ...
+- Avoiding: ...
+
 ## Your Cross-cutting Advantage
 
 <!-- What's your "signature move"? What do you do that others can't? -->
