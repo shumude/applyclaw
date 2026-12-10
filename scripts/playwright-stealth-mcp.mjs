@@ -39,6 +39,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { chromium } from 'patchright';
 import { z } from 'zod';
+import { execSync } from 'node:child_process';
 import { resolve, isAbsolute } from 'node:path';
 import { existsSync, unlinkSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
 
@@ -121,7 +122,6 @@ function cleanStaleSingletons() {
       // the lock file, remove it.
       // (This is best-effort; on permission errors we just skip.)
       try {
-        const { execSync } = require('node:child_process');
         const owners = execSync(`lsof "${p}" 2>/dev/null | tail -n +2 | wc -l`, { encoding: 'utf8' }).trim();
         if (owners === '0') {
           unlinkSync(p);
