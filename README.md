@@ -91,7 +91,15 @@ On a server this is chained by `scripts/run-morning.sh` through `scripts/vm-cron
 4. **Draft.** Drafting produces answers to the application questions for the roles you pick, using your CV and profile.
 5. **Submit.** If you queue a role in the UI, `scripts/submit-worker.mjs` takes it from the queue and runs the submitter. If the submitter hits a question it cannot answer, it pauses the item and waits for you.
 
-After applying, the donut mode can research the team and draft outreach.
+## Outreach and donuts
+
+Two optional pieces run after you apply. Neither sends anything without you.
+
+**Networking drafts.** `scripts/outreach-drafter.mjs` reads `data/outreach-targets.md` (format in `examples/outreach-targets-example.md`), your `cv.md`, and your voice file `modes/_outreach.md` (copy `modes/_outreach.template.md` and rewrite it). It writes drafts to `data/outreach-drafts/{date}/`. You send them yourself.
+
+**Donuts.** A donut is a small, specific piece of work made for one team you applied to, sent with a short note. `scripts/donut.mjs` runs it in phases from the review UI: research the team, propose ideas, build a small demo site, deploy it with the Netlify CLI (`NETLIFY_AUTH_TOKEN`), and draft two emails (hiring manager and recruiter) plus a LinkedIn variant under `donuts/{slug}/`. The phases are driven by a playbook at `modes/donut.md`.
+
+**Email.** The UI can send a drafted donut email through the Mailgun API (`MAILGUN_API_KEY`, `MAILGUN_DOMAIN`) after you press send and confirm. Use the test-send button first; it mails `OUTREACH_REPLY_TO` and is not logged. Real sends are logged to `donuts/{slug}/sent.md` so the follow-up mode can track cadence. Set `OUTREACH_FROM` to an address on a domain you have authenticated with Mailgun.
 
 ## Responsible use
 
