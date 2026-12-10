@@ -4,27 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f3ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2317764a%27/%3E%3C/svg%3E">
 <title>ApplyClaw</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300;9..144,400;9..144,500;9..144,700;9..144,900&family=Geist+Mono:wght@400;500&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    /* Soft-light palette — warm cream paper, deep charcoal ink */
-    --paper: #f6f3ec;
-    --paper-1: #efeae0;
-    --paper-2: #e8e2d4;
-    --ink: #1a1916;
-    --ink-dim: #5e5b53;
-    --ink-low: #908b7e;
-    --rule: #d9d3c4;
-    --signal: #1f6b3a;
-    --signal-dim: #7a9c84;
-    --warn: #b6741a;
-    --skip: #b3ad9e;
+    /* Neutral light palette, one green accent */
+    --paper: #fbfbfa;
+    --paper-1: #f4f4f3;
+    --paper-2: #ebebe9;
+    --ink: #17181a;
+    --ink-dim: #55575c;
+    --ink-low: #72757b;
+    --rule: #e3e3e0;
+    --border: var(--rule);
+    --bg-hover: var(--paper-2);
+    --signal: #17764a;
+    --signal-dim: #8fc3a8;
+    --warn: #a8620c;
+    --danger: #b3261e;
+    --skip: #a4a6ab;
     --hairline: 1px solid var(--rule);
+    --r-control: 8px;
+    --r-card: 12px;
 
-    --display: 'Fraunces', Georgia, serif;
+    --display: 'Geist', system-ui, sans-serif;
     --body: 'Geist', system-ui, sans-serif;
     --mono: 'Geist Mono', ui-monospace, monospace;
 
@@ -53,16 +59,6 @@
     -moz-osx-font-smoothing: grayscale;
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    pointer-events: none;
-    z-index: 1000;
-    opacity: 0.06;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   }
 
   a { color: inherit; text-decoration: none; }
@@ -99,28 +95,25 @@
   }
   .wordmark {
     font-family: var(--display);
-    font-weight: 900;
+    font-weight: 600;
     font-size: 28px;
     letter-spacing: -0.02em;
     line-height: 1;
-    font-variation-settings: "SOFT" 25;
   }
   .wordmark .dot { color: var(--signal); }
   .stardate {
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 12px;
     color: var(--ink-dim);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: 0;
   }
   .ledger {
     margin-top: 18px;
     display: flex; gap: 20px;
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 12px;
     color: var(--ink-dim);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -129,7 +122,6 @@
   .ledger-cell { white-space: nowrap; flex-shrink: 0; }
   .ledger-cell strong {
     font-family: var(--display);
-    font-style: italic;
     font-weight: 700;
     font-size: 16px;
     color: var(--ink);
@@ -155,9 +147,8 @@
     flex: 1;
     padding: 14px 4px;
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-low);
     border-bottom: 2px solid transparent;
     transition: color 120ms, border-color 120ms;
@@ -190,17 +181,15 @@
   .rail .wordmark { font-size: 32px; margin-bottom: 4px; }
   .rail .stardate-rail {
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 12px;
     color: var(--ink-dim);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     margin-bottom: 32px;
   }
   .rail-section-label {
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-low);
     padding: 0 0 8px;
     border-bottom: var(--hairline);
@@ -231,9 +220,9 @@
   }
   .rail-nav .count {
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 12px;
     color: var(--ink-low);
-    letter-spacing: 0.06em;
+    letter-spacing: 0;
   }
   .rail-nav button.active .count { color: var(--signal); }
 
@@ -244,14 +233,12 @@
   .rail-ledger-row {
     display: flex; justify-content: space-between; align-items: baseline;
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-dim);
   }
   .rail-ledger-row strong {
     font-family: var(--display);
-    font-style: italic;
     font-weight: 700;
     font-size: 22px;
     color: var(--ink);
@@ -268,9 +255,8 @@
     display: flex; justify-content: space-between; align-items: center;
     padding: 8px 12px;
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-dim);
     border: 1px solid transparent;
     transition: all 120ms;
@@ -283,7 +269,7 @@
     background: var(--paper);
   }
   .rail-filters .filter-count {
-    font-size: 10px;
+    font-size: 12px;
     color: var(--ink-low);
   }
 
@@ -292,9 +278,8 @@
     padding-top: 24px;
     border-top: var(--hairline);
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-low);
     line-height: 1.7;
   }
@@ -304,9 +289,8 @@
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 10px;
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-dim);
     border: 1px solid var(--rule);
     border-radius: 100px;
@@ -341,9 +325,8 @@
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 12px;
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--paper);
     background: var(--ink);
     border: 1px solid var(--ink);
@@ -370,9 +353,8 @@
     background: var(--ink); color: var(--paper);
     padding: 10px 16px;
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     display: none;
     align-items: center; gap: 12px;
     overflow: hidden;
@@ -423,9 +405,8 @@
     flex-shrink: 0;
     padding: 6px 14px;
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-dim);
     border: var(--hairline);
     border-radius: 100px;
@@ -467,8 +448,8 @@
   .dropin-form .btn { flex-shrink: 0; }
   .dropin-status {
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-dim);
     flex-shrink: 0;
   }
@@ -492,13 +473,11 @@
       font-weight: 500;
       font-size: 36px;
       letter-spacing: -0.02em;
-      font-variation-settings: "opsz" 100, "SOFT" 30;
     }
     .col-head .col-meta {
       font-family: var(--mono);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0;
       color: var(--ink-dim);
     }
   }
@@ -528,9 +507,9 @@
   .role .number {
     position: absolute; top: 28px; left: -2px;
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 12px;
     color: var(--ink-low);
-    letter-spacing: 0.1em;
+    letter-spacing: 0;
   }
 
   .role-grid {
@@ -558,11 +537,10 @@
   }
   .score-num {
     font-family: var(--display);
-    font-weight: 900;
+    font-weight: 600;
     font-size: 56px;
     line-height: 0.85;
     letter-spacing: -0.04em;
-    font-variation-settings: "opsz" 144, "SOFT" 30;
   }
   @media (min-width: 1024px) {
     .score-num { font-size: 64px; }
@@ -573,9 +551,8 @@
   .score-tag {
     margin-top: 8px;
     font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-dim);
   }
   .score-tag.draft { color: var(--signal); }
@@ -585,9 +562,8 @@
   .role-body { min-width: 0; }
   .role-co {
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-dim);
     margin-bottom: 4px;
   }
@@ -617,7 +593,6 @@
     color: var(--ink-dim);
     font-size: 13px;
     line-height: 1.45;
-    font-style: italic;
     margin-bottom: 14px;
     max-width: 60ch;
   }
@@ -625,9 +600,8 @@
     display: flex; gap: 18px;
     flex-wrap: wrap;
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-low);
     margin-bottom: 16px;
   }
@@ -661,9 +635,8 @@
     gap: 8px;
     padding: 10px 18px;
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink);
     border: 1px solid var(--ink-low);
     border-radius: 0;
@@ -713,7 +686,6 @@
     line-height: 1;
     color: var(--ink-low);
     margin-bottom: 16px;
-    font-style: italic;
   }
   .stage-title {
     font-family: var(--display);
@@ -723,9 +695,8 @@
   }
   .stage-sub {
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-low);
   }
 
@@ -755,7 +726,7 @@
     background: var(--paper-1);
     font-family: var(--mono);
     font-size: 12px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
     color: var(--ink-dim);
     line-height: 1.5;
   }
@@ -775,9 +746,8 @@
   }
   .unknown-q-label {
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--warn);
     font-weight: 600;
     margin-bottom: 10px;
@@ -816,8 +786,8 @@
   /* Posting age tag on triage rows */
   .age-tag {
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.06em;
+    font-size: 12px;
+    letter-spacing: 0;
   }
   .age-tag.age-fresh  { color: var(--signal); }
   .age-tag.age-recent { color: var(--ink-dim); }
@@ -826,9 +796,8 @@
   /* Source pill: shows where a triaged role came from. */
   .source-pill {
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     padding: 1px 6px;
     border: 1px solid var(--rule);
     border-radius: 2px;
@@ -842,9 +811,8 @@
   .source-pill.web        { color: var(--ink-low); }
   .pipeline-pill {
     font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     padding: 2px 7px;
     border-radius: 3px;
     font-weight: 600;
@@ -862,10 +830,10 @@
   }
   .triage-section-header:first-child { margin-top: 0; }
   .triage-section-label {
-    font-weight: 700; font-size: 13px; text-transform: uppercase;
-    letter-spacing: 0.06em; color: var(--signal);
+    font-weight: 700; font-size: 13px;
+    letter-spacing: 0; color: var(--signal);
   }
-  .triage-section-date { font-size: 11px; color: var(--ink-low); }
+  .triage-section-date { font-size: 12px; color: var(--ink-low); }
 
   /* Workday badge on Drafts: heavier signup-and-verify flow on first run. */
   .workday-badge {
@@ -873,9 +841,8 @@
     align-items: center;
     gap: 4px;
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     padding: 1px 6px;
     background: #1f4f8c10;
     border: 1px solid #1f4f8c55;
@@ -894,9 +861,8 @@
   .queue-panel-empty {
     color: var(--ink-low);
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     padding: 8px 0;
   }
   .queue-row {
@@ -921,7 +887,7 @@
   }
   .queue-row-err {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
     color: #c44a1a;
     margin-top: 2px;
     overflow: hidden;
@@ -930,15 +896,14 @@
   }
   .queue-row-status {
     flex-shrink: 0;
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     padding: 3px 10px;
     border-radius: 100px;
   }
   .queue-row-status.queued { background: var(--paper-2); color: var(--ink-dim); }
   .queue-row-status.submitting {
-    background: rgba(31, 107, 58, 0.14);
+    background: rgba(23, 118, 74, 0.14);
     color: var(--signal);
     position: relative;
   }
@@ -956,16 +921,15 @@
     color: var(--warn);
     cursor: pointer;
   }
-  .queue-row-status.done { background: rgba(31, 107, 58, 0.1); color: var(--signal); }
+  .queue-row-status.done { background: rgba(23, 118, 74, 0.1); color: var(--signal); }
   .queue-row-status.failed { background: #f6e0d6; color: #c44a1a; }
   .queue-row-actions {
     display: flex; gap: 6px;
   }
   .queue-row-actions button {
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     padding: 3px 8px;
     border: 1px solid var(--rule);
     background: var(--paper);
@@ -975,9 +939,8 @@
   .queue-row-actions button:hover { color: var(--ink); }
   .queue-section-label {
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-low);
     margin: 8px 0;
   }
@@ -1008,8 +971,8 @@
   }
   .draft-head-num {
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.1em;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-low);
     padding-top: 8px;
     min-width: 40px;
@@ -1017,9 +980,8 @@
   .draft-head-info { flex: 1; min-width: 0; }
   .draft-head-co {
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-dim);
     margin-bottom: 4px;
   }
@@ -1037,9 +999,8 @@
   .draft-head-meta {
     margin-top: 8px;
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-low);
     display: flex; gap: 18px; flex-wrap: wrap;
   }
@@ -1062,13 +1023,12 @@
     display: inline-flex; align-items: center; gap: 4px;
     padding: 3px 10px;
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     border-radius: 100px;
   }
   .status-pill.ready {
-    background: rgba(31, 107, 58, 0.12);
+    background: rgba(23, 118, 74, 0.12);
     color: var(--signal);
   }
   .status-pill.review {
@@ -1091,9 +1051,8 @@
   }
   .draft-error-banner .label {
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     opacity: .7;
     margin-right: 6px;
   }
@@ -1104,9 +1063,8 @@
   }
   .draft-section summary {
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-dim);
     cursor: pointer;
     padding: 8px 0;
@@ -1158,9 +1116,8 @@
     display: inline-block;
     margin-top: 8px;
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-low);
     cursor: pointer;
     padding: 4px 0;
@@ -1180,9 +1137,8 @@
   .cover-section.dirty .cover-edit-bar::before {
     content: 'Unsaved changes';
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--warn);
     align-self: center;
     margin-right: 8px;
@@ -1204,8 +1160,8 @@
   .answer.conf-red { border-left-color: #c43d3d; background: #fbe9e3; }
   .answer-q {
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-dim);
     margin-bottom: 10px;
     line-height: 1.4;
@@ -1253,9 +1209,8 @@
   .answer.editing .answer-edit-bar { display: flex; }
   .answer-edit-btn {
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     padding: 6px 12px;
     border: 1px solid var(--ink-low);
     background: var(--paper);
@@ -1274,9 +1229,8 @@
   }
   .answer-edit-trigger {
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--ink-low);
     cursor: pointer;
     padding: 4px 0;
@@ -1291,9 +1245,8 @@
   .answer.dirty .answer-edit-bar::before {
     content: 'Unsaved changes';
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--warn);
     align-self: center;
     margin-right: 8px;
@@ -1320,13 +1273,12 @@
     background: var(--ink);
     color: var(--paper);
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     z-index: 100;
     opacity: 0; pointer-events: none;
     transition: opacity 200ms;
-    box-shadow: 0 8px 24px rgba(26,25,22,0.18);
+    box-shadow: 0 8px 24px rgba(23,24,26,0.16);
   }
   .toast.show { opacity: 1; }
 
@@ -1349,29 +1301,27 @@
   .save-star.saved { color: var(--signal); }
   .app-num {
     font-family: var(--display);
-    font-weight: 900;
+    font-weight: 600;
     font-size: 28px;
     line-height: 1;
     color: var(--ink-low);
     min-width: 44px;
-    font-variation-settings: "opsz" 144;
   }
   .app-body { flex: 1; min-width: 0; }
   .app-title { font-family: var(--display); font-weight: 500; font-size: 17px; line-height: 1.2; }
-  .app-co { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 3px; }
+  .app-co { font-family: var(--mono); font-size: 12px; letter-spacing: 0; color: var(--ink-dim); margin-bottom: 3px; }
   .app-status {
     font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0;
     color: var(--signal);
     text-align: right;
     white-space: nowrap;
   }
-  .app-meta { font-family: var(--mono); font-size: 10px; color: var(--ink-low); margin-top: 4px; letter-spacing: 0.05em; }
+  .app-meta { font-family: var(--mono); font-size: 12px; color: var(--ink-low); margin-top: 4px; letter-spacing: 0; }
   .app-links { display: flex; gap: 10px; margin-top: 8px; }
   .app-links a {
-    font-family: var(--mono); font-size: 12px; letter-spacing: 0.03em;
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0;
     color: var(--ink-dim); text-decoration: none;
     padding: 5px 12px; border-radius: 6px;
     border: 1px solid var(--hairline-color, rgba(0,0,0,.1));
@@ -1389,6 +1339,196 @@
   .app-draft-detail .draft-section { margin-bottom: 12px; }
   .app-draft-detail .draft-section summary { font-size: 13px; cursor: pointer; color: var(--ink-dim); }
   .app-draft-detail .draft-section div { font-size: 13px; white-space: pre-wrap; padding: 8px 0; line-height: 1.5; color: var(--ink-dim); }
+
+  /* ============================================================
+     2026 refresh: sans throughout, neutral surfaces, one radius rule
+     (controls 8px, cards 12px, status badges full pill)
+     ============================================================ */
+  body { font-size: 14.5px; line-height: 1.5; }
+  ::selection { background: rgba(23, 118, 74, 0.18); }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  h2, .role-title, .draft-head-title, .app-title, .stage-title { text-wrap: balance; }
+
+  .wordmark { font-weight: 650; font-size: 20px; letter-spacing: -0.03em; }
+  .rail .wordmark { font-size: 21px; margin-bottom: 6px; }
+  .stardate, .rail .stardate-rail { font-family: var(--body); font-size: 12.5px; color: var(--ink-low); }
+  .rail .stardate-rail { margin-bottom: 20px; }
+  @media (min-width: 1024px) { aside.rail { padding: 24px 16px; background: var(--paper-1); } }
+  header.masthead { padding-top: 18px; }
+
+  .rail-section-label, .queue-section-label {
+    font-family: var(--body); font-size: 12px; font-weight: 500; color: var(--ink-low);
+    border-bottom: 0; padding: 0 10px 6px; margin-bottom: 2px;
+  }
+  .queue-section-label { padding-left: 0; }
+  .rail-nav button, .rail-filters button {
+    font-family: var(--body); font-size: 14px; font-weight: 500; letter-spacing: 0;
+    padding: 7px 10px; border: 0; border-radius: var(--r-control); align-items: center;
+  }
+  .rail-nav button.active, .rail-filters button.active {
+    background: var(--paper); color: var(--ink); border: 0;
+    box-shadow: 0 0 0 1px var(--rule), 0 1px 2px rgba(23,24,26,0.05);
+  }
+  .rail-filters button { font-weight: 400; }
+  .rail-nav .count, .rail-filters .filter-count {
+    font-family: var(--body); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink-low);
+  }
+  .rail-ledger { gap: 6px; padding: 0 10px; }
+  .rail-ledger-row { font-family: var(--body); font-size: 13.5px; align-items: center; }
+  .rail-ledger-row strong, .ledger-cell strong {
+    font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0;
+  }
+  .ledger { font-family: var(--body); font-size: 13px; }
+  .rail-foot { font-family: var(--body); font-size: 12.5px; border-top: 0; padding: 20px 10px 0; }
+  .rail-refresh-row { margin-top: 14px; padding: 0 2px; }
+
+  nav.tabs button { font-family: var(--body); font-size: 13.5px; font-weight: 500; padding: 12px 4px; }
+
+  /* buttons */
+  .btn, .btn-refresh, .btn-runscan, .answer-edit-btn, .queue-row-actions button {
+    font-family: var(--body); font-size: 13px; font-weight: 500; letter-spacing: 0;
+    border-radius: var(--r-control);
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+  }
+  .btn { padding: 8px 14px; border-color: var(--rule); background: var(--paper); gap: 6px; }
+  .btn:hover { border-color: var(--ink-low); background: var(--paper-1); }
+  .btn .arrow { font-family: var(--body); font-size: 13px; }
+  .btn.primary { background: var(--signal); border-color: var(--signal); color: #fff; font-weight: 500; }
+  .btn.primary:hover { background: #125f3b; border-color: #125f3b; }
+  .btn.ghost { background: transparent; }
+  .btn.ghost:hover { background: transparent; }
+  .btn.btn-danger:hover { color: var(--danger); border-color: var(--danger); background: var(--paper); }
+  .btn:disabled, .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+  .btn:active, .btn-refresh:active, .btn-runscan:active, .answer-edit-btn:active, .chip:active { transform: scale(0.98); }
+  .btn-refresh, .btn-runscan { padding: 7px 12px; }
+  .btn-runscan { color: #fff; font-weight: 500; }
+  .btn-runscan:hover { background: #2b2d31; border-color: #2b2d31; }
+  .answer-edit-btn { padding: 6px 12px; border-color: var(--rule); }
+  .answer-edit-btn.primary { color: #fff; font-weight: 500; }
+  .queue-row-actions button { padding: 4px 10px; font-size: 12.5px; }
+  .chip { font-family: var(--body); font-size: 13px; padding: 5px 13px; }
+
+  /* page head */
+  @media (min-width: 1024px) {
+    .col-head { padding: 22px var(--bleed-x) 14px; align-items: center; }
+    .col-head h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+    .col-head .col-meta { font-family: var(--body); font-size: 13px; color: var(--ink-low); }
+    main.list-area { max-width: 1040px; }
+  }
+
+  .dropin-form {
+    margin-top: 16px; padding: 6px; background: var(--paper); border-radius: var(--r-card);
+    box-shadow: 0 1px 2px rgba(23,24,26,0.04);
+  }
+  .dropin-form input[type="url"] { border: 0; background: transparent; border-radius: var(--r-control); padding: 8px 10px; }
+  .dropin-form input[type="url"]::placeholder { color: var(--ink-low); }
+  .dropin-form:focus-within { border-color: var(--signal); box-shadow: 0 0 0 3px rgba(23, 118, 74, 0.14); }
+  .dropin-form input[type="url"]:focus { outline: none; }
+  .dropin-status { font-family: var(--body); font-size: 12.5px; }
+  .dropin-status:empty { display: none; }
+
+  /* triage rows */
+  .role { padding: 20px 0; }
+  .role .number, .draft-head-num { font-size: 0; letter-spacing: 0; }
+  .role .number { position: static; }
+  .role .number br { display: none; }
+  .draft-head-num { min-width: 0; padding-top: 4px; }
+  .save-star { font-size: 17px; border-radius: 6px; }
+  .role-grid { gap: 16px; }
+  @media (min-width: 1024px) { .role-grid { gap: 20px; align-items: start; } .role { padding: 22px 0; } }
+  .score-cell {
+    min-width: 58px; padding: 9px 0 7px; border-radius: var(--r-card);
+    background: var(--paper-1); gap: 2px;
+  }
+  .score-num, .score-num.s5 { font-size: 21px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  @media (min-width: 1024px) { .score-num { font-size: 22px; } }
+  .score-cell:has(.s5), .score-cell:has(.s4) { background: rgba(23, 118, 74, 0.09); }
+  .score-cell:has(.s3) { background: rgba(168, 98, 12, 0.10); }
+  .score-num.s2, .score-num.s1 { color: var(--ink-low); }
+  .score-tag { margin-top: 0; font-family: var(--body); font-size: 11.5px; font-weight: 500; text-transform: capitalize; }
+  .role-co, .draft-head-co, .app-co { font-family: var(--body); font-size: 13px; font-weight: 500; color: var(--ink-dim); margin-bottom: 2px; }
+  .role-title { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; margin-bottom: 6px; }
+  @media (min-width: 720px) { .role-title { font-size: 18px; } }
+  @media (min-width: 1024px) { .role-title { font-size: 18px; } }
+  .role-summary { font-size: 14px; color: var(--ink-dim); max-width: 68ch; margin: 2px 0; }
+  .role-reason { font-size: 13.5px; color: var(--ink); max-width: 68ch; margin-bottom: 12px; }
+  .role-meta { font-family: var(--body); font-size: 12.5px; gap: 8px 14px; align-items: center; margin-bottom: 12px; }
+  .role-meta strong { font-size: 12.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .age-tag { font-family: var(--body); font-size: 12.5px; }
+  .source-pill, .workday-badge, .pipeline-pill {
+    font-family: var(--body); font-size: 11.5px; font-weight: 500; padding: 1px 8px; border-radius: 100px; text-transform: capitalize;
+  }
+  @media (min-width: 1024px) { .role-actions { min-width: 112px; } }
+
+  /* status badges */
+  .status-pill, .queue-row-status { font-family: var(--body); font-size: 12px; font-weight: 500; padding: 2px 10px; }
+  .app-status { font-family: var(--body); font-size: 12.5px; font-weight: 500; }
+  .app-meta { font-family: var(--body); font-size: 12.5px; }
+  .app-num { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; min-width: 32px; }
+  .app-title { font-size: 15.5px; font-weight: 600; }
+  .app-links a { font-family: var(--body); font-size: 13px; border-radius: var(--r-control); border-color: var(--rule); }
+
+  /* empty and error stages */
+  .stage { padding: 72px 0; }
+  .stage-icon { font-size: 28px; font-weight: 500; margin-bottom: 10px; }
+  .stage-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .stage-sub { font-family: var(--body); font-size: 13.5px; }
+
+  /* drafts */
+  .queue-panel-empty { font-family: var(--body); font-size: 13px; }
+  .queue-row { font-family: var(--body); font-size: 13.5px; }
+  .queue-row-err { font-size: 12.5px; color: var(--danger); }
+  .draft-head { align-items: center; gap: 10px; }
+  .draft-head-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+  @media (min-width: 1024px) { .draft-head-title { font-size: 21px; } }
+  .draft-head-meta { font-family: var(--body); font-size: 12.5px; gap: 6px 12px; align-items: center; }
+  .draft-head-actions { align-items: center; }
+  .submit-attempt { font-family: var(--body); font-size: 13.5px; border-radius: var(--r-control); border: 1px solid var(--rule); border-left-width: 3px; }
+  .submit-attempt.submit-attempt-fail { border-color: #efc9c2; border-left-color: var(--danger); color: var(--danger); background: #fdf1ee; }
+  .draft-error-banner { border-radius: var(--r-control); }
+  .draft-error-banner .label { font-family: var(--body); font-weight: 600; opacity: 1; }
+  .unknown-q-banner { border-radius: var(--r-card); border-left-width: 1px; background: rgba(168, 98, 12, 0.06); }
+  .unknown-q-label { font-family: var(--body); font-size: 12.5px; }
+  .unknown-q-question { font-size: 16px; font-weight: 600; }
+  .draft-section summary { font-family: var(--body); font-size: 13.5px; font-weight: 500; }
+  .draft-section summary::before { font-family: var(--mono); }
+  .answers-list { gap: 10px; }
+  .answer, .draft-body {
+    background: var(--paper); border: 1px solid var(--rule); border-left-width: 1px;
+    border-radius: var(--r-card); padding: 14px 16px;
+  }
+  .answer.conf-green, .answer.conf-yellow { border-left-color: var(--rule); }
+  .answer.conf-red { background: #fdf4f2; border-color: #efc9c2; }
+  .answer-q { font-family: var(--body); font-size: 13px; font-weight: 500; color: var(--ink-dim); align-items: center; margin-bottom: 6px; }
+  .answer-q .q-num { font-weight: 500; color: var(--ink-low); font-variant-numeric: tabular-nums; }
+  .q-conf, .cdot { order: -1; width: 8px; height: 8px; border-radius: 50%; background: var(--skip); display: inline-block; font-size: 0; flex-shrink: 0; }
+  .answer.conf-green .q-conf, .cdot.green { background: var(--signal); }
+  .answer.conf-yellow .q-conf, .cdot.yellow { background: #d99a1f; }
+  .answer.conf-red .q-conf, .cdot.red { background: var(--danger); }
+  .cdot { margin-right: 6px; vertical-align: 1px; }
+  .answer-a, .draft-body { font-size: 15px; line-height: 1.6; }
+  .answer-edit, .cover-edit, .unknown-q-textarea {
+    font-family: var(--body); font-size: 15px; border: 1px solid var(--rule); border-radius: var(--r-control);
+  }
+  .answer-edit:focus, .cover-edit:focus, .unknown-q-textarea:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px rgba(23, 118, 74, 0.14); }
+  .answer-edit-trigger, .cover-edit-trigger {
+    font-family: var(--body); font-size: 12.5px; font-weight: 500; color: var(--ink-low);
+    padding: 3px 8px; margin-left: -8px; border-radius: 6px; transition: background 140ms ease, color 140ms ease;
+  }
+  .answer-edit-trigger:hover, .cover-edit-trigger:hover { background: var(--paper-2); }
+  .answer.dirty .answer-edit-bar::before, .cover-section.dirty .cover-edit-bar::before { font-family: var(--body); font-size: 12.5px; }
+  .triage-section-label { font-size: 13px; font-weight: 600; }
+  .triage-section-date { font-size: 12.5px; }
+
+  .progress-strip { font-family: var(--body); font-size: 13px; }
+  .toast { font-family: var(--body); font-size: 13.5px; font-weight: 500; border-radius: 100px; padding: 10px 18px; }
+
+  .role { animation-duration: 260ms; transform: translateY(4px); }
+  @media (prefers-reduced-motion: reduce) {
+    .role { animation: none; opacity: 1; transform: none; }
+    .progress-strip::before, .spinning-inline, .btn-refresh.spinning .refresh-icon, .queue-row-status.submitting::before { animation: none; }
+    * { transition-duration: 0.01ms !important; }
+  }
 </style>
 </head>
 <body>
@@ -1397,7 +1537,7 @@
 
   <!-- ============== DESKTOP LEFT RAIL (≥1024px only) ============== -->
   <aside class="rail">
-    <div class="wordmark">Apply—Claw<span class="dot">.</span></div>
+    <div class="wordmark">ApplyClaw</div>
     <div class="stardate-rail" id="stardate-rail">—</div>
 
     <div class="rail-section-label">View</div>
@@ -1431,7 +1571,7 @@
     </div>
     <div class="rail-refresh-row" style="margin-top:6px">
       <button class="btn-refresh" onclick="toggleCron()" id="rail-cron-toggle" title="Pause/resume the daily cron (stays paused until you resume)" style="width:100%">
-        <span id="rail-cron-label">⏸ Loading…</span>
+        <span id="rail-cron-label">Loading…</span>
       </button>
     </div>
 
@@ -1473,7 +1613,7 @@
     <!-- mobile masthead — hidden on desktop -->
     <header class="masthead">
       <div class="masthead-row">
-        <div class="wordmark">Apply—Claw<span class="dot">.</span></div>
+        <div class="wordmark">ApplyClaw</div>
         <div class="mast-actions">
           <button class="btn-refresh mast-refresh" onclick="refreshAll()" id="mast-refresh" title="Reload from disk">
             <span class="refresh-icon">↻</span>
@@ -1521,7 +1661,7 @@
            (skips triage; drop-ins are user-vetted by definition). Result lands
            in the Drafts tab ready for review. -->
       <form id="dropin-form" class="dropin-form" onsubmit="submitDropin(event)">
-        <input id="dropin-url" type="url" placeholder="Paste a job URL to draft directly (J&amp;J, iCIMS, any career page…)" required />
+        <input id="dropin-url" type="url" placeholder="Paste a job link to draft it directly" required />
         <button class="btn primary" type="submit" id="dropin-btn">Draft<span class="arrow">→</span></button>
         <span class="dropin-status" id="dropin-status"></span>
       </form>
@@ -1876,7 +2016,7 @@
   }
 
   function confidenceEmoji(c) {
-    return c === 'green' ? '🟢' : c === 'yellow' ? '🟡' : c === 'red' ? '🔴' : '·';
+    return ''; // the dot is drawn in CSS from the answer's conf-* class
   }
   function confidenceClass(c) {
     return c === 'green' ? 'conf-green' : c === 'yellow' ? 'conf-yellow' : c === 'red' ? 'conf-red' : '';
@@ -2098,7 +2238,7 @@
         const statusClass = it.status === 'drafting' ? 'drafting' : submitReady ? 'ready' : 'review';
 
         const counts = (it.answers || []).reduce((a, x) => { a[x.confidence] = (a[x.confidence] || 0) + 1; return a; }, {});
-        const summary = `${(it.answers || []).length} answers · 🟢${counts.green || 0}  🟡${counts.yellow || 0}  🔴${counts.red || 0}`;
+        const summary = `${(it.answers || []).length} answers: ${counts.green || 0} ready, ${counts.yellow || 0} to check, ${counts.red || 0} need you`;
 
         const coverSection = it.coverLetter
           ? `<details class="draft-section cover-section">
@@ -2128,7 +2268,7 @@
             <textarea class="answer-edit" rows="6">${escapeHtml(a.answer)}</textarea>
             <div class="answer-actions">
               <span class="answer-edit-trigger" onclick="startEditAnswer(this)">Edit</span>
-              <span class="answer-edit-trigger" onclick="redraftAnswer(this)" style="margin-left:10px" title="Have Claude write a fresh answer using JD + CV + other approved answers for tone">✨ Redraft</span>
+              <span class="answer-edit-trigger" onclick="redraftAnswer(this)" style="margin-left:10px" title="Have Claude write a fresh answer using JD + CV + other approved answers for tone">Redraft</span>
             </div>
             <div class="answer-edit-bar">
               <button class="answer-edit-btn primary" onclick="saveAnswer(this)">Save</button>
@@ -2145,12 +2285,12 @@
         const hasUnknownQ = sqItem && sqItem.status === 'waiting-user' && sqItem.unknownQuestion && sqItem.unknownQuestion.question;
         const unknownBanner = hasUnknownQ ? `
           <div class="unknown-q-banner" id="unknown-q-${escapeHtml(it.slug)}" data-queue-id="${escapeHtml(sqItem.id)}">
-            <div class="unknown-q-label">⏸ Submission paused, needs your answer</div>
+            <div class="unknown-q-label">Submission paused, needs your answer</div>
             <div class="unknown-q-question">${escapeHtml(sqItem.unknownQuestion.question)}</div>
             <div class="unknown-q-context">${escapeHtml((sqItem.unknownQuestion.context || '').slice(0, 600))}</div>
             <textarea class="unknown-q-textarea" placeholder="Your answer (will be saved to learned answers and the submission will resume)"></textarea>
             <div class="unknown-q-actions">
-              <button class="btn" onclick="draftUnknownAnswer('${escapeHtml(sqItem.id)}', '${escapeHtml(it.slug)}')">✨ Draft answer</button>
+              <button class="btn" onclick="draftUnknownAnswer('${escapeHtml(sqItem.id)}', '${escapeHtml(it.slug)}')">Draft answer</button>
               <button class="btn primary" onclick="answerUnknown('${escapeHtml(sqItem.id)}', '${escapeHtml(it.slug)}')">Save & resume<span class="arrow">→</span></button>
               <button class="btn" onclick="cancelUnknownSubmission('${escapeHtml(sqItem.id)}', '${escapeHtml(it.company || '')}')">Cancel submission</button>
             </div>
@@ -2168,8 +2308,8 @@
         let queueBadge = '';
         if (sqItem2) {
           const qsLabel = sqItem2.status === 'submitting' ? '▶ Submitting'
-                       : sqItem2.status === 'queued'     ? '⏳ Queued'
-                       : sqItem2.status === 'waiting-user' ? '⏸ Needs answer'
+                       : sqItem2.status === 'queued'     ? 'Queued'
+                       : sqItem2.status === 'waiting-user' ? 'Needs answer'
                        : sqItem2.status;
           const qsClass = sqItem2.status === 'submitting' ? 'submitting'
                        : sqItem2.status === 'waiting-user' ? 'waiting-user'
@@ -2188,7 +2328,7 @@
         } else if (sqItem2 && sqItem2.status === 'waiting-user') {
           actionBtn = `<button class="btn primary" onclick="focusDraftAndScroll('${escapeHtml(it.slug)}')">Answer<span class="arrow">→</span></button>`;
         } else {
-          actionBtn = `<button class="btn primary" ${!submitReady ? 'disabled title="Edit any 🔴 answers first"' : ''} onclick="submitDraft('${escapeHtml((it.slug || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.date || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.company || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.title || '').replace(/'/g, "\\'"))}')">Submit<span class="arrow">→</span></button>`;
+          actionBtn = `<button class="btn primary" ${!submitReady ? 'disabled title="Edit the answers marked red first"' : ''} onclick="submitDraft('${escapeHtml((it.slug || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.date || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.company || '').replace(/'/g, "\\'"))}', '${escapeHtml((it.title || '').replace(/'/g, "\\'"))}')">Submit<span class="arrow">→</span></button>`;
         }
 
         return `
@@ -2310,7 +2450,7 @@
     if (!confirm('Have Claude rewrite this answer from scratch?\n\nYour current text will move into the editor where you can compare before saving. (No save happens automatically.)')) return;
 
     const origTriggerText = triggerEl.textContent;
-    triggerEl.textContent = '✨ Drafting…';
+    triggerEl.textContent = 'Drafting…';
     triggerEl.style.pointerEvents = 'none';
     try {
       const r = await fetch(`/api/queue/${encodeURIComponent(date)}/${encodeURIComponent(slug)}/redraft-answer`, {
@@ -2409,7 +2549,7 @@
     if (ta.value.trim() && !confirm('Overwrite the existing draft with a new one?')) return;
     const draftBtn = banner.querySelector('button.btn:nth-of-type(1)');
     const orig = draftBtn?.textContent;
-    if (draftBtn) { draftBtn.disabled = true; draftBtn.textContent = '✨ Drafting…'; }
+    if (draftBtn) { draftBtn.disabled = true; draftBtn.textContent = 'Drafting…'; }
     try {
       const r = await fetch(`/api/submit-queue/${encodeURIComponent(queueItemId)}/draft-answer`, { method: 'POST' });
       const j = await r.json();
@@ -2422,7 +2562,7 @@
     } catch (e) {
       showToast('Draft failed: ' + e.message);
     } finally {
-      if (draftBtn) { draftBtn.disabled = false; draftBtn.textContent = orig || '✨ Draft answer'; }
+      if (draftBtn) { draftBtn.disabled = false; draftBtn.textContent = orig || 'Draft answer'; }
     }
   }
 
@@ -2615,7 +2755,7 @@
 
   function updateDraftHead(card, draftData) {
     const counts = (draftData.answers || []).reduce((a, x) => { a[x.confidence] = (a[x.confidence] || 0) + 1; return a; }, {});
-    const summary = `${(draftData.answers || []).length} answers · 🟢${counts.green || 0}  🟡${counts.yellow || 0}  🔴${counts.red || 0}`;
+    const summary = `${(draftData.answers || []).length} answers: ${counts.green || 0} ready, ${counts.yellow || 0} to check, ${counts.red || 0} need you`;
     const submitReady = draftData.submitReady !== false && draftData.status === 'ready';
     const statusLabel = submitReady ? 'Ready' : 'Needs review';
     const statusClass = submitReady ? 'ready' : 'review';
@@ -2636,7 +2776,7 @@
     const submitBtn = card.querySelector('.draft-head-actions .btn.primary');
     if (submitBtn) {
       submitBtn.disabled = !submitReady;
-      if (!submitReady) submitBtn.title = 'Edit any 🔴 answers before submitting';
+      if (!submitReady) submitBtn.title = 'Edit the answers marked red before submitting';
       else submitBtn.removeAttribute('title');
     }
   }
@@ -2736,7 +2876,7 @@
       }
       if (d.answers.length) {
         html += d.answers.map(a => {
-          const conf = a.confidence === 'green' ? '🟢' : a.confidence === 'yellow' ? '🟡' : '🔴';
+          const conf = `<i class="cdot ${a.confidence === 'green' ? 'green' : a.confidence === 'yellow' ? 'yellow' : 'red'}"></i>`;
           return `<div style="margin-bottom:12px"><div class="draft-q">${conf} ${escapeHtml(a.question || '')}</div><div class="draft-a">${escapeHtml(a.answer || '')}</div></div>`;
         }).join('');
       }
@@ -2971,7 +3111,7 @@
       if (d.paused) {
         label.textContent = `▶ Resume cron (paused ${d.ageHours}h — stays paused until resumed)`;
       } else {
-        label.textContent = '⏸ Pause cron';
+        label.textContent = 'Pause daily run';
       }
     } catch {}
   }
