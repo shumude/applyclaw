@@ -577,7 +577,7 @@ function writeDraftFilesFromJson(rawText) {
 
 // ---------- spawn claude with sandbox + stream-json + stall timer ----------
 
-const claudeBin = process.env.CLAUDE_BIN || `${process.env.HOME}/.npm-global/bin/claude`;
+const claudeBin = process.env.CLAUDE_BIN || 'claude';
 const claudeModel = process.env.CLAUDE_MODEL || 'claude-sonnet-4-6';
 
 // Per-phase tools allowlist. Tightest possible.

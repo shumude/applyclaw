@@ -108,6 +108,19 @@ When using the [Gemini CLI](https://github.com/google-gemini/gemini-cli), the fo
 
 **Note:** Gemini CLI commands are defined in `.gemini/commands/*.toml`. The project context is auto-loaded from `GEMINI.md`. All `modes/*` files are shared across Claude Code, OpenCode, and Gemini CLI.
 
+### Plain-language requests
+
+Many users are not technical and will not use slash commands. Treat these the same way:
+
+| They say something like | Do |
+|---|---|
+| "set this up", "get me started", "install it" | `setup`: follow `docs/AGENT_SETUP.md` |
+| "show me today's jobs", "open my job list", "start", "what's new" | `start` mode in `.claude/skills/applyclaw/SKILL.md` |
+| "run it every morning" | Schedule `scripts/run-morning.sh` (see Stage 5 in `docs/AGENT_SETUP.md`) |
+| "stop", "pause it" | Pause the daily run from the review page, or remove the schedule you created |
+
+Run the commands yourself. Do not ask a non-technical user to type in a terminal unless a step needs their password or a browser sign-in.
+
 ### First Run — Onboarding (IMPORTANT)
 
 **Full setup:** if the user asks you to set up or install ApplyClaw, or any of the files below is missing, read `docs/AGENT_SETUP.md` and follow it stage by stage. It covers install, the user's personal files, the first run, the review page, running on a server, Tailscale access and the optional extras.

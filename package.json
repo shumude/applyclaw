@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "description": "Job-search pipeline built on Claude Code: scan, LLM triage, review UI, application drafting, and an optional autonomous submitter",
   "scripts": {
+    "start": "node ui/server.mjs",
+    "today": "bash scripts/run-morning.sh",
     "doctor": "node scripts/doctor.mjs",
     "verify": "node scripts/verify-pipeline.mjs",
     "normalize": "node scripts/normalize-statuses.mjs",

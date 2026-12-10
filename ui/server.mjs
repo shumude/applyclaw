@@ -388,7 +388,7 @@ Write a single fresh answer to the question. Rules:
 
 Output ONLY the answer text. No preamble, no commentary.`;
 
-  const claudeBin = process.env.CLAUDE_BIN || `${process.env.HOME}/.npm-global/bin/claude`;
+  const claudeBin = process.env.CLAUDE_BIN || 'claude';
   const { spawn } = await import('child_process');
   const child = spawn(claudeBin, [
     '-p', prompt,
@@ -713,7 +713,7 @@ function drainDraftQueue() {
       cwd: REPO,
       env: {
         ...process.env,
-        CLAUDE_BIN: process.env.CLAUDE_BIN || `${process.env.HOME}/.npm-global/bin/claude`,
+        CLAUDE_BIN: process.env.CLAUDE_BIN || 'claude',
       },
     }
   );
@@ -1043,7 +1043,7 @@ Write a single sample answer. Rules:
 
 Output ONLY the answer text. No preamble, no commentary.`;
 
-  const claudeBin = process.env.CLAUDE_BIN || `${process.env.HOME}/.npm-global/bin/claude`;
+  const claudeBin = process.env.CLAUDE_BIN || 'claude';
   const { spawn } = await import('child_process');
   const child = spawn(claudeBin, [
     '-p', prompt,
@@ -1197,8 +1197,10 @@ app.post('/api/run-scan', (req, res) => {
   }
   lastScanAt = Date.now();
 
-  const wrapper = `${process.env.HOME}/applyclaw/scripts/vm-cron-wrapper.sh`;
-  const morningScript = `${process.env.HOME}/applyclaw/scripts/run-morning.sh`;
+  const wrapper = `${REPO}/scripts/vm-cron-wrapper.sh`;
+  const morningScript = `${REPO}/scripts/run-morning.sh`;
+  // The wrapper also pulls, commits and pushes; only wanted for a private data repo.
+  const scanArgs = process.env.UI_GIT_SYNC === '1' ? [wrapper, 'bash', morningScript] : [morningScript];
 
   const jobId = String(nextJobId++);
   const job = {
@@ -1212,13 +1214,13 @@ app.post('/api/run-scan', (req, res) => {
   jobs.set(jobId, job);
   activeScanJobId = jobId;
 
-  // Spawn via the wrapper so git pull/push happens too
-  const child = spawn('bash', [wrapper, 'bash', morningScript], {
+  const child = spawn('bash', scanArgs, {
     cwd: REPO,
     env: {
       ...process.env,
       CRON_JOB_NAME: 'run-scan-from-ui',
-      CLAUDE_BIN: process.env.CLAUDE_BIN || `${process.env.HOME}/.npm-global/bin/claude`,
+      RUN_FROM_UI: '1',
+      CLAUDE_BIN: process.env.CLAUDE_BIN || 'claude',
     },
   });
 
@@ -1377,7 +1379,7 @@ function drainDonutQueue() {
       cwd: REPO,
       env: {
         ...process.env,
-        CLAUDE_BIN: process.env.CLAUDE_BIN || `${process.env.HOME}/.npm-global/bin/claude`,
+        CLAUDE_BIN: process.env.CLAUDE_BIN || 'claude',
       },
       detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -1828,7 +1830,7 @@ app.post('/api/donut/:slug/refresh-research', (req, res) => {
     try {
       execSync(`node ${REPO}/scripts/scan-handshake.mjs --single-url ${JSON.stringify(meta.url)}`, {
         cwd: REPO,
-        env: { ...process.env, CLAUDE_BIN: process.env.CLAUDE_BIN || `${process.env.HOME}/.npm-global/bin/claude` },
+        env: { ...process.env, CLAUDE_BIN: process.env.CLAUDE_BIN || 'claude' },
         timeout: 120000,
         stdio: 'pipe',
       });
@@ -1944,7 +1946,7 @@ Answer the question directly and concisely. Reference specific files if relevant
 
   // Spawn claude -p synchronously. Read-only tools — never modify build files
   // or notes from the ask path. Bash is excluded for safety.
-  const claudeBin = process.env.CLAUDE_BIN || `${process.env.HOME}/.npm-global/bin/claude`;
+  const claudeBin = process.env.CLAUDE_BIN || 'claude';
   const { spawn } = await import('child_process');
   // Do NOT use --bare here — it forces ANTHROPIC_API_KEY auth and bypasses
   // the OAuth/plan login. We're on the Anthropic plan, so --bare = "Not

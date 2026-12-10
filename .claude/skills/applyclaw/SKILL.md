@@ -3,7 +3,7 @@ name: applyclaw
 description: AI job search command center -- evaluate offers, generate CVs, scan portals, track applications
 user_invocable: true
 args: mode
-argument-hint: "[scan | deep | pdf | oferta | ofertas | apply | batch | tracker | pipeline | contacto | training | project | interview-prep | latex | donut | patterns | followup]"
+argument-hint: "[setup | start | scan | deep | pdf | oferta | ofertas | apply | batch | tracker | pipeline | contacto | training | project | interview-prep | latex | donut | patterns | followup]"
 ---
 
 # applyclaw -- Router
@@ -16,6 +16,8 @@ Determine the mode from `{{mode}}`:
 |-------|------|
 | (empty / no args) | `discovery` -- Show command menu |
 | JD text or URL (no sub-command) | **`auto-pipeline`** |
+| `setup` | `setup` -- read `docs/AGENT_SETUP.md` and follow it |
+| `start` | `start` -- see Start Mode below |
 | `oferta` | `oferta` |
 | `ofertas` | `ofertas` |
 | `contacto` | `contacto` |
@@ -47,6 +49,10 @@ Show this menu:
 ```
 applyclaw -- Command Center
 
+Getting going:
+  /applyclaw setup     → First-time setup, step by step (I do the typing)
+  /applyclaw start     → Find today's jobs and open your review page
+
 Available commands:
   /applyclaw {JD}      → AUTO-PIPELINE: evaluate + report + PDF + tracker (paste text or URL)
   /applyclaw pipeline  → Process pending URLs from inbox (data/pipeline.md)
@@ -70,6 +76,21 @@ Available commands:
 Inbox: add URLs to data/pipeline.md → /applyclaw pipeline
 Or paste a JD directly to run the full pipeline.
 ```
+
+---
+
+## Start Mode
+
+For someone who just wants today's jobs. Do all of it yourself and say what is happening in plain words.
+
+1. If `cv.md`, `config/profile.yml`, `modes/_profile.md` or `portals.yml` is missing, switch to `setup`.
+2. If `node_modules/` is missing, run `npm install`.
+3. If there is no `data/triage/{today}.json`, run `npm run today` (scan, then score). It can take several minutes; say so first.
+4. Start the review page in the background with `npm start` unless it already answers at `http://localhost:3000/api/health` (use `UI_PORT` from `.env` if set).
+5. Open it in their browser (`open` on macOS, `xdg-open` on Linux, `start` on Windows) and give the address.
+6. Tell them in two or three lines how many roles are worth a look and what to do next: read the shortlist, press Draft on the ones they like, and review answers before queueing anything.
+
+Never queue or submit a role for them.
 
 ---
 

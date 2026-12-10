@@ -197,7 +197,7 @@ async function tick() {
       DISPLAY: process.env.DISPLAY || ':0',
       XAUTHORITY: process.env.XAUTHORITY || '/run/user/1000/gdm/Xauthority',
       DBUS_SESSION_BUS_ADDRESS: process.env.DBUS_SESSION_BUS_ADDRESS || `unix:path=/run/user/${process.getuid?.() || 1000}/bus`,
-      CLAUDE_BIN: process.env.CLAUDE_BIN || `${process.env.HOME}/.npm-global/bin/claude`,
+      CLAUDE_BIN: process.env.CLAUDE_BIN || 'claude',
     },
   });
 

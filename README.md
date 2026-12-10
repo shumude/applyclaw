@@ -23,19 +23,19 @@ Full list in [docs/FEATURES.md](docs/FEATURES.md).
 
 ## Quick start
 
-Open the repo in a coding agent and let it set things up with you:
+You need [Claude Code](https://claude.ai/code), installed and signed in. You do not need to know how to code. Open Claude Code and paste this:
 
-```bash
-git clone https://github.com/shumude/applyclaw.git
-cd applyclaw
-claude
-```
+> Download https://github.com/shumude/applyclaw into my Documents folder and set it up for me. Follow docs/AGENT_SETUP.md.
 
-> Read docs/AGENT_SETUP.md and set this up for me.
+Claude installs what is needed, asks about your background and what you want, runs a first search and opens your shortlist in the browser. It will not submit or send anything during setup.
 
-The agent installs what is needed, asks about your background, writes your personal files, runs a first scan and opens the review page. It can also put the review page on your phone through [Tailscale](https://tailscale.com). It will not submit or send anything during setup.
+After that, open Claude Code in the `applyclaw` folder whenever you want and say:
 
-You need Node.js 18 or later and Claude Code, installed and logged in. Prefer to do it by hand? See [docs/SETUP.md](docs/SETUP.md).
+> Show me today's jobs.
+
+It works on a Mac or Linux computer, or on a small server that stays on so the search runs every morning and you can check it from your phone through [Tailscale](https://tailscale.com). Claude can set up either. On Windows, use WSL.
+
+Already comfortable in a terminal? `git clone`, then `/applyclaw setup` in Claude Code, or follow [docs/SETUP.md](docs/SETUP.md) by hand. `npm run today` runs the search and `npm start` opens the review page.
 
 ## What's in the repo
 

@@ -22,15 +22,17 @@ run the commands yourself, and ask them only for things you cannot know or do.
 
 ## Stage 0 — Find out what they want
 
-Ask, in one message:
+Start simple. If they have not said otherwise, assume: this computer, find and score
+jobs, draft applications, nothing optional. Say that is the plan in two sentences and
+begin. Offer the rest only after stage 4 works:
 
-1. Will this run on this computer only, or on a server/spare machine that stays on?
-2. Do they want it only to find and score jobs, or also to draft and submit applications?
-3. Do they want to open the review page from their phone or another computer?
-4. Which extras: Telegram notifications, outreach and donuts, Handshake (students)?
+- running every morning on its own (stage 5)
+- opening the review page from their phone (stage 6)
+- submitting applications automatically, notifications, outreach, Handshake (stage 7)
 
-Use the answers to decide which stages to run. A sensible first setup is stages 1–4 on
-their own computer, with nothing optional.
+If you are not already inside the project folder, clone
+`https://github.com/shumude/applyclaw` into a folder they choose (their Documents folder
+is a fine default) and continue from there.
 
 ## Stage 1 — Install
 
@@ -80,7 +82,7 @@ right. If good roles were skipped or bad ones ranked high, fix `modes/_profile.m
 ## Stage 4 — The review page
 
 ```bash
-node ui/server.mjs            # then open http://localhost:3000
+npm start                     # then open http://localhost:3000 in their browser for them
 ```
 
 Walk them through it: the shortlist, drafting answers for a role, editing a draft.
@@ -91,19 +93,40 @@ tell them they never need the queue.
 For a setup on their own computer, this is a complete install. Stop here unless they
 asked for more.
 
-## Stage 5 — Running on a server (optional)
+## Stage 5 — Running every morning (optional)
 
-For a machine that stays on. Steps assume Linux with systemd.
+`scripts/run-morning.sh` is the daily run: scan, then score. It works on macOS and Linux.
+The review page's "Pause daily run" button makes scheduled runs skip until resumed.
 
-1. **Background services.** Copy `scripts/ops/applyclaw-ui.service` and
+**On their own Mac or Linux computer.** The run only happens while the computer is awake.
+
+- macOS: create a launchd agent at `~/Library/LaunchAgents/com.applyclaw.morning.plist`
+  that runs `/bin/bash <repo>/scripts/run-morning.sh` at a time they choose
+  (`StartCalendarInterval`), with `StandardOutPath` pointing at `<repo>/data/morning.log`,
+  then `launchctl load` it. Add a second agent with `KeepAlive` that runs
+  `node <repo>/ui/server.mjs` if they want the review page always up. launchd runs a
+  missed job when the Mac next wakes.
+- Linux: a cron entry for the script, and the systemd units below for the review page.
+- Windows: use WSL and follow the Linux steps.
+
+Tell them how to remove what you created.
+
+**On a server or spare machine that stays on.** Steps assume Linux with systemd; on a
+Mac that stays on, use the launchd steps above.
+
+1. **Size.** 2 vCPU and 4 GB of memory is enough; Chrome is the heavy part.
+2. **Background services.** Copy `scripts/ops/applyclaw-ui.service` and
    `scripts/ops/applyclaw-submit-worker.service` to `~/.config/systemd/user/`, replace
-   `YOUR_USER` and the paths, then `systemctl --user enable --now applyclaw-ui`.
-   Enable the submit worker only if they want automatic submission.
-2. **Daily run.** Add a cron entry that runs `scripts/run-morning.sh` at a time they
-   choose. Set `TZ` in `.env` to their timezone. Use `scripts/vm-cron-wrapper.sh` only if
-   they keep their data in a private git repo of their own: it pulls, commits and pushes.
-3. **A browser the submitter can use.** The submitter drives a real Chrome window, so a
-   server needs a display (a desktop session, or Xvfb with VNC). Run
+   `YOUR_USER` and the paths, then `systemctl --user enable --now applyclaw-ui` and
+   `loginctl enable-linger $USER` so it survives logout. Enable the submit worker only
+   if they want automatic submission.
+3. **Daily run.** Add a cron entry for `scripts/run-morning.sh` and set `TZ` in `.env`.
+   Use `scripts/vm-cron-wrapper.sh` and `UI_GIT_SYNC=1` only if they keep their data in a
+   private git repo of their own: those pull, commit and push.
+4. **A browser the submitter can use.** The submitter drives a real Chrome window, so a
+   server with no screen needs a virtual one: install `xvfb` and a VNC server such as
+   `x11vnc`, start a display (`Xvfb :0 -screen 0 1440x900x24 &`), set `DISPLAY=:0` for the
+   services, and connect over VNC through Tailscale when a sign-in is needed. Run
    `scripts/browser-setup.sh` once so they can sign in to the job sites they use; the
    sign-ins are kept in `~/.cache/applyclaw-pw-profile`.
 
@@ -148,6 +171,10 @@ a cloud firewall.
   subdomain and run `node scripts/hs-login.mjs` so they can sign in once.
 
 ## Finish
+
+Tell them the one thing to remember for next time: open Claude Code in this folder and
+say "show me today's jobs". That runs the scan if needed and opens the review page.
+
 
 Tell them, in a short list: what is installed, what runs automatically and when, where
 their personal files are, how to open the review page, and how to pause everything
