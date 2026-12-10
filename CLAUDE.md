@@ -79,6 +79,8 @@ When using [OpenCode](https://opencode.ai), the following slash commands are ava
 | `/applyclaw-batch` | `/applyclaw batch` | Batch processing with parallel workers |
 | `/applyclaw-patterns` | `/applyclaw patterns` | Analyze rejection patterns and improve targeting |
 | `/applyclaw-followup` | `/applyclaw followup` | Follow-up cadence tracker |
+| `/applyclaw-interview-prep` | `/applyclaw interview-prep` | Interview prep for a company and role |
+| `/applyclaw-donut` | `/applyclaw donut` | Post-apply research, demo and outreach drafts |
 
 **Note:** OpenCode commands invoke the same `.claude/skills/applyclaw/SKILL.md` skill used by Claude Code. The `modes/*` files are shared between both platforms.
 
@@ -208,6 +210,9 @@ Default modes are in `modes/` (English). Additional language-specific modes are 
 - **French (Francophone market):** `modes/fr/` — native French translations with France/Belgium/Switzerland/Luxembourg-specific vocabulary (CDI/CDD, convention collective SYNTEC, RTT, mutuelle, prévoyance, 13e mois, intéressement/participation, titres-restaurant, CSE, portage salarial, etc.). Includes `_shared.md`, `offre.md` (evaluation), `postuler.md` (apply), `pipeline.md`.
 - **Japanese (Japan market):** `modes/ja/` — native Japanese translations with Japan-specific vocabulary (正社員, 業務委託, 賞与, 退職金, みなし残業, 年俸制, 36協定, 通勤手当, 住宅手当, etc.). Includes `_shared.md`, `kyujin.md` (evaluation), `oubo.md` (apply), `pipeline.md`.
 
+- **Portuguese:** `modes/pt/` — `_shared.md`, `oferta.md`, `aplicar.md`, `pipeline.md`.
+- **Russian:** `modes/ru/` — `_shared.md`, `oferta.md`, `apply.md`, `pipeline.md`, `interview-prep.md`.
+
 **When to use German modes:** If the user is targeting German-language job postings, lives in DACH, or asks for German output. Either:
 1. User says "use German modes" → read from `modes/de/` instead of `modes/`
 2. User sets `language.modes_dir: modes/de` in `config/profile.yml` → always use German modes
@@ -245,6 +250,8 @@ Default modes are in `modes/` (English). Additional language-specific modes are 
 | Batch processes offers | `batch` |
 | Asks about rejection patterns or wants to improve targeting | `patterns` |
 | Asks about follow-ups or application cadence | `followup` |
+| Wants a LaTeX/Overleaf CV | `latex` |
+| Wants to stand out after applying (research the team, build a small demo, draft outreach) | `donut` |
 
 ### CV Source of Truth
 

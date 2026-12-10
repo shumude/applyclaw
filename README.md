@@ -1,12 +1,67 @@
 # ApplyClaw
 
-We both hate Workday. So I made my computer deal with it.
-
-ApplyClaw checks company career pages every morning, reads each new posting against your resume, and gives you a short list. You pick the ones you want. It drafts the answers, fills in the form, and submits. That includes making the Workday account and clicking the verification email.
-
-I built it during my own new-grad job search, when I noticed I was spending more time retyping my address than deciding where I wanted to work.
+ApplyClaw runs a job search from start to finish: it finds new postings, scores them against your resume, drafts and submits the applications you approve, then helps with what comes after — outreach, follow-ups and interview prep.
 
 It runs on your own machine with your own [Claude Code](https://claude.ai/code) login. Nothing is hosted for you. Your resume and answers live in plain files on your machine; they are sent to the model that reads them and to the forms you choose, and nowhere else.
+
+## What it does
+
+**Find**
+- Scans the career pages of companies you list, through the Greenhouse, Ashby and Lever APIs (`scan.mjs`). Optional extra discovery through Bright Data search and Handshake.
+- Checks whether a posting is still open before you spend time on it.
+
+**Decide**
+- Triage: scores every new posting against your CV and profile and recommends draft, verify or skip (`scripts/triage.mjs`).
+- Full evaluation of a single role: fit, level, pay research, posting legitimacy, and a written report (`/applyclaw` with a job link).
+- Compare several offers side by side, and research a company in depth.
+
+**Apply**
+- A review page in your browser shows the shortlist, drafts and queue (`ui/server.mjs`). You can also paste in any job link.
+- Drafts answers to the application questions in your voice, and remembers the answers you edit for next time.
+- Generates a resume tailored to the role as a PDF or LaTeX file.
+- Submits the roles you queue by driving a real browser, including signing in or creating an account and entering emailed verification codes. If it meets a question it cannot answer, it pauses and asks you.
+
+**After you apply**
+- Donuts: researches the team behind a role, proposes a small piece of work made for them, builds and deploys it as a demo site, and drafts a note to the hiring manager and recruiter.
+- Networking: drafts short outreach messages to people you list, in your own writing voice, for LinkedIn or email.
+- Email: sends the outreach you approve through Mailgun, with a test-send to yourself first.
+- Follow-ups: tracks who you contacted and when, flags what is overdue, and drafts the follow-up.
+
+**Interview prep**
+- Builds a prep sheet for a specific company and role: likely questions with sources, and which of your stories answers each one.
+- Keeps a story bank that grows as you evaluate roles.
+
+**Track and improve**
+- One tracker for every application and its status, with a terminal dashboard to browse it.
+- Analyzes your rejections for patterns and suggests how to change targeting.
+- Scores a course, certificate or side-project idea against your goals before you commit to it.
+- Notifies you on Telegram when drafts are ready or something needs your input.
+
+The evaluation and apply modes also come in German, French, Japanese, Portuguese and Russian (`modes/de`, `fr`, `ja`, `pt`, `ru`).
+
+## How you use it
+
+There are two ways in, and they share the same files.
+
+1. **Chat.** Open `claude` in this folder and type `/applyclaw` for the menu, or paste a job link. This covers evaluation, resume generation, company research, interview prep, follow-ups and the tracker. These modes always stop before submitting anything.
+2. **Automatic.** A daily job scans and triages, and the review page lets you draft, queue for submission, and run donuts. See [Daily pipeline](#daily-pipeline).
+
+| Command | What it does |
+|---|---|
+| `/applyclaw {job link or text}` | Evaluate, write a report, tailor a resume, add to the tracker |
+| `/applyclaw scan` | Look for new postings |
+| `/applyclaw pipeline` | Process links saved in `data/pipeline.md` |
+| `/applyclaw oferta` / `ofertas` | Evaluate one role / compare several |
+| `/applyclaw apply` | Help fill in a form you have open |
+| `/applyclaw pdf` / `latex` | Tailored resume as PDF / LaTeX |
+| `/applyclaw deep` | Company research |
+| `/applyclaw contacto` | Find contacts and draft a LinkedIn message |
+| `/applyclaw donut` | Post-apply research, demo and outreach |
+| `/applyclaw followup` | Follow-up cadence and drafts |
+| `/applyclaw interview-prep` | Prep sheet for a company and role |
+| `/applyclaw tracker` / `patterns` | Status overview / rejection patterns |
+| `/applyclaw training` / `project` | Judge a course or project idea |
+| `/applyclaw batch` | Evaluate many roles in parallel |
 
 ## What it needs to know about you
 
@@ -22,26 +77,6 @@ The tool is only as good as what you tell it. All of this stays in gitignored fi
 | `modes/_outreach.md` | Your writing voice for outreach (optional). |
 
 If you open the folder in Claude Code before these exist, it walks you through creating them.
-
-## Based on career-ops
-
-ApplyClaw is a derivative of [career-ops](https://github.com/santifer/career-ops) by Santiago Fernández de Valderrama, released under the MIT license. The evaluation modes, scoring system, tracker scripts, PDF generation, templates, and Go dashboard come from that project. See [LICENSE](LICENSE) for both copyright notices.
-
-## What this fork adds
-
-- **LLM triage** of scanned listings against your CV and `modes/_profile.md` (`scripts/triage.mjs`).
-- **Review UI**, an Express app for reading the triage results and queueing roles (`ui/server.mjs`, `ui/public/index.html`).
-- **Application drafting** with `claude -p` (`scripts/draft-one.mjs`, `scripts/app-drafter.mjs`, `scripts/app-drafter-llm.mjs`).
-- **Autonomous submitter** that drives a real browser through `claude -p` and Playwright MCP, including account login, sign-up, and email verification through the Gmail MCP connector (`scripts/submitter.mjs`, `scripts/submit-worker.mjs`, `scripts/queue.mjs`).
-- **Workday submitter** with an encrypted per-tenant account vault (`scripts/workday-submitter.mjs`, `scripts/workday-account-store.mjs`).
-- **Handshake scanner** and login helper (`scripts/scan-handshake.mjs`, `scripts/hs-login.mjs`).
-- **Stealth Playwright MCP server** built on patchright (`scripts/playwright-stealth-mcp.mjs`).
-- **"Donut" outreach**: after applying, research the team, build a small demo site, and draft outreach emails. Sending uses Mailgun and demo sites deploy to Netlify (`scripts/donut.mjs`, `scripts/outreach-drafter.mjs`).
-- **Telegram notifications** (`scripts/notify.mjs`).
-- **Cron wrappers and systemd units** for running the daily chain on a server (`scripts/*.sh`, `ops/`).
-- **Config-driven identity**: names and contact details come from `config/profile.yml` through `scripts/lib/identity.mjs`, not from the code.
-
-Everything from upstream still works: single-offer evaluation, batch evaluation, ATS PDF generation, the tracker, and the terminal dashboard.
 
 ## Requirements
 
@@ -140,6 +175,10 @@ See [LEGAL_DISCLAIMER.md](LEGAL_DISCLAIMER.md).
 - [docs/SETUP.md](docs/SETUP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md), [docs/SCRIPTS.md](docs/SCRIPTS.md), [docs/CODEX.md](docs/CODEX.md)
 - [CLAUDE.md](CLAUDE.md) holds the instructions Claude Code reads in this repo
 - [CONTRIBUTING.md](CONTRIBUTING.md)
+
+## Based on career-ops
+
+ApplyClaw is a derivative of [career-ops](https://github.com/santifer/career-ops) by Santiago Fernández de Valderrama, released under the MIT license. The evaluation modes, scoring system, tracker scripts, PDF generation, templates, and Go dashboard come from that project. See [LICENSE](LICENSE) for both copyright notices. This project adds the triage step, the review page, drafting, the automatic submitter, the Workday account vault, Handshake scanning, the stealth browser server, donuts, outreach email and Telegram notifications.
 
 ## License
 
