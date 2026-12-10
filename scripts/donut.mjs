@@ -260,7 +260,7 @@ ${hintSection}
 1. Read the existing Team + Contacts + What they ship sections to understand the team.
 2. Note the prior ideas (under existing "## Ideas") — do NOT propose the same ideas again. Take a different angle.
 3. Apply the user's constraint above (if any) as a hard requirement.
-4. Apply the four playbook tests (candidate-fit, screenshot, cool-about-their-work, build budget) to the new candidates.
+4. Apply the four playbook tests (not-generic, screenshot, cool-about-their-work, build budget) to the new candidates.
 5. Use the Edit tool to replace the existing "## Ideas" and "## Recommendation" sections with new ones. Do NOT touch the other sections. Do NOT delete the file. Do NOT rewrite from scratch.
 
 The replacement sections must be:
