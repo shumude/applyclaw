@@ -24,7 +24,6 @@ It runs on your own machine with your own [Claude Code](https://claude.ai/code) 
 **After you apply**
 - Donuts: researches the team behind a role, proposes a small piece of work made for them, builds and deploys it as a demo site, and drafts a note to the hiring manager and recruiter.
 - Networking: drafts short outreach messages to people you list, in your own writing voice, for LinkedIn or email.
-- Email: sends the outreach you approve through Mailgun, with a test-send to yourself first.
 - Follow-ups: tracks who you contacted and when, flags what is overdue, and drafts the follow-up.
 
 **Interview prep**

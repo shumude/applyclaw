@@ -2,7 +2,7 @@
 /**
  * ui/server.mjs — ApplyClaw review UI.
  *
- * Binds 0.0.0.0:3000 — keep it on a private network (e.g. Tailscale) and/or set UI_PASSWORD.
+ * Binds 0.0.0.0:3000 — keep it on a private network or VPN and/or set UI_PASSWORD.
  *
  * Endpoints:
  *   GET  /                  — main HTML (HTMX-driven)
@@ -15,8 +15,8 @@
  * Files are the source of truth (data/triage/{date}.json, data/queue/{date}.md, etc.).
  * The UI just reads and triggers.
  *
- * Auth: Tailscale itself + a single shared HTTP basic password from .env (UI_PASSWORD).
- *   If UI_PASSWORD is unset, no auth (assumes Tailscale-only access).
+ * Auth: a single shared HTTP basic password from .env (UI_PASSWORD).
+ *   If UI_PASSWORD is unset there is no auth; only do that on a private network.
  */
 
 import express from 'express';

@@ -152,7 +152,7 @@ function headTailSnip(s, n) {
 // a sequential bottleneck (Chrome profile lock) and a per-run cap on
 // Workday fetches. Web Unlocker fetches in parallel.
 import { fetchPage } from './fetch-page.mjs';
-import { ME, EXCLUDED_COMPANIES } from './lib/identity.mjs';
+import { ME, EXCLUDED_COMPANIES, UI_PUBLIC_URL } from './lib/identity.mjs';
 
 // === Excluded companies (config/profile.yml → preferences.excluded_companies) ===
 const EXCLUDED = EXCLUDED_COMPANIES;
@@ -878,7 +878,7 @@ const efficiencyBits = [
 ].filter(Boolean).join(' · ');
 lines.push(`**${deduped.length} triaged** (${efficiencyBits}): ${counts.draft || 0} draft · ${counts.verify || 0} verify · ${counts.skip || 0} skip`);
 lines.push('');
-lines.push('Open the UI to act: `https://<your-tailnet>:3000/triage` (TBD)');
+lines.push(`Open the UI to act: ${UI_PUBLIC_URL}`);
 lines.push('');
 lines.push('---');
 lines.push('');
