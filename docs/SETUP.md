@@ -15,6 +15,8 @@ git clone https://github.com/shumude/applyclaw.git
 cd applyclaw
 npm install
 npx playwright install chromium   # Required for PDF generation
+npx patchright install chromium   # Browser used for Handshake
+cp .env.example .env              # Fill in only what you need
 ```
 
 ### 2. Configure your profile
@@ -52,6 +54,17 @@ claude
 ```
 
 Then paste a job offer URL or description. ApplyClaw will automatically evaluate it, generate a report, create a tailored PDF, and track it.
+
+### 6. Run the pipeline and the review page (optional)
+
+```bash
+npm run doctor
+node scripts/scan.mjs
+node scripts/triage.mjs
+node ui/server.mjs        # then open http://localhost:3000
+```
+
+For a server, Tailscale access and the optional extras, follow [AGENT_SETUP.md](AGENT_SETUP.md).
 
 ## Available Commands
 
