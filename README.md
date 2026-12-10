@@ -4,6 +4,10 @@ ApplyClaw runs a job search from start to finish: it finds new postings, scores 
 
 It runs on your own machine with your own [Claude Code](https://claude.ai/code) login. Nothing is hosted for you. Your resume and answers live in plain files on your machine; they are sent to the model that reads them and to the forms you choose, and nowhere else.
 
+![The shortlist: each new posting scored against your resume, with a reason](docs/screenshots/triage.jpg)
+
+*The morning shortlist. Companies and roles shown are fictional demo data.*
+
 ## What it does
 
 **Find**
@@ -20,6 +24,10 @@ It runs on your own machine with your own [Claude Code](https://claude.ai/code) 
 - Drafts answers to the application questions in your voice, and remembers the answers you edit for next time.
 - Generates a resume tailored to the role as a PDF or LaTeX file.
 - Submits the roles you queue by driving a real browser, including signing in or creating an account and entering emailed verification codes. If it meets a question it cannot answer, it pauses and asks you.
+
+![A drafted application: answers marked green, yellow or red by how sure the tool is](docs/screenshots/drafts.jpg)
+
+*A draft waiting for review. Green answers are ready, yellow are worth a look, red need you.*
 
 **After you apply**
 - Donuts: researches the team behind a role, proposes a small piece of work made for them, builds and deploys it as a demo site, and drafts a note to the hiring manager and recruiter.
